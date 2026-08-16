@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "cb"
-version = "0.3"
+version = "0.4"
 
 repositories {
     mavenCentral()
@@ -35,7 +35,7 @@ intellijPlatform {
         }
 
         changeNotes = """
-            Plugin now parses imports and reports an attempt to export a package.
+            Update lexer: add ref,generic,runtime; drop addr and extern.
         """.trimIndent()
     }
 
