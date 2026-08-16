@@ -1,10 +1,11 @@
 v
 v1
 my_var
+addr
+extern
 
 abstract
 adapt
-addr
 alias
 and
 as
@@ -22,12 +23,12 @@ destroy
 else
 export
 extend
-extern
 final
 fn
 for
 forall
 friend
+generic
 if
 impl
 impls
@@ -47,9 +48,11 @@ package
 partial
 private
 protected
+ref
 require
 return
 returned
+runtime
 Self
 self
 template

@@ -66,15 +66,31 @@ class CbLexerTest : LexerTestCase() {
     }
   }
 
-  fun _testKeywordHash() {
+  fun _testGenerateTokenIds() {
+    println("class CbTokenId {")
+    println("  companion object {")
+    var i = 1
+    val fields = CbToken::class.java.declaredFields
+    for (field in fields) {
+      if (Modifier.isStatic(field.modifiers) && field.type == CbToken::class.java) {
+        val token = field.get(CbToken::class.java) as CbToken
+        println("    const val ${field.name} = $i")
+        i++
+      }
+    }
+    println("  }")
+    println("}")
+  }
+
+  fun testKeywordHash() {
     val initialHash = -3750763034362895579L
-    var mul = 104693L
+    var mul = 105243L
     var maxUnique = 0
     while (true) {
       for (i in 0..8) {
         val uniqueCount = collides(initialHash, mul, i)
         if (uniqueCount > maxUnique) {
-          println("$uniqueCount unique: initialHash=$initialHash, mul=$mul, shift=$i")
+          println("$uniqueCount/${CbToken.KEYWORDS.size} unique: initialHash=$initialHash, mul=$mul, shift=$i")
           maxUnique = uniqueCount
         }
         if (uniqueCount == CbToken.KEYWORDS.size) {

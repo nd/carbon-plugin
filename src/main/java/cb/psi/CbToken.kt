@@ -67,7 +67,6 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
 
     @JvmField val ABSTRACT = CbToken("abstract", CbTokenId.ABSTRACT)
     @JvmField val ADAPT = CbToken("adapt", CbTokenId.ADAPT)
-    @JvmField val ADDR = CbToken("addr", CbTokenId.ADDR)
     @JvmField val ALIAS = CbToken("alias", CbTokenId.ALIAS)
     @JvmField val AND = CbToken("and", CbTokenId.AND)
     @JvmField val AS = CbToken("as", CbTokenId.AS)
@@ -85,12 +84,12 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
     @JvmField val ELSE = CbToken("else", CbTokenId.ELSE)
     @JvmField val EXPORT = CbToken("export", CbTokenId.EXPORT)
     @JvmField val EXTEND = CbToken("extend", CbTokenId.EXTEND)
-    @JvmField val EXTERN = CbToken("extern", CbTokenId.EXTERN)
     @JvmField val FINAL = CbToken("final", CbTokenId.FINAL)
     @JvmField val FN = CbToken("fn", CbTokenId.FN)
     @JvmField val FOR = CbToken("for", CbTokenId.FOR)
     @JvmField val FORALL = CbToken("forall", CbTokenId.FORALL)
     @JvmField val FRIEND = CbToken("friend", CbTokenId.FRIEND)
+    @JvmField val GENERIC = CbToken("generic", CbTokenId.GENERIC)
     @JvmField val IF = CbToken("if", CbTokenId.IF)
     @JvmField val IMPL = CbToken("impl", CbTokenId.IMPL)
     @JvmField val IMPLS = CbToken("impls", CbTokenId.IMPLS)
@@ -110,9 +109,11 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
     @JvmField val PARTIAL = CbToken("partial", CbTokenId.PARTIAL)
     @JvmField val PRIVATE = CbToken("private", CbTokenId.PRIVATE)
     @JvmField val PROTECTED = CbToken("protected", CbTokenId.PROTECTED)
+    @JvmField val REF = CbToken("ref", CbTokenId.REF)
     @JvmField val REQUIRE = CbToken("require", CbTokenId.REQUIRE)
     @JvmField val RETURN = CbToken("return", CbTokenId.RETURN)
     @JvmField val RETURNED = CbToken("returned", CbTokenId.RETURNED)
+    @JvmField val RUNTIME = CbToken("runtime", CbTokenId.RUNTIME)
     @JvmField val SELF = CbToken("self", CbTokenId.SELF)
     @JvmField val SELF_TYPE = CbToken("Self", CbTokenId.SELF_TYPE)
     @JvmField val TEMPLATE = CbToken("template", CbTokenId.TEMPLATE)
@@ -131,10 +132,10 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
 
     @JvmField
     val KEYWORDS = arrayOf<CbToken>(
-      ABSTRACT, ADAPT, ADDR, ALIAS, AND, AS, AUTO, BASE, BREAK, CORE, CASE, CHOICE, CLASS, CONSTRAINT, CONTINUE, DEFAULT,
-      DESTROY, ELSE, EXPORT, EXTEND, EXTERN, FINAL, FN, FOR, FORALL, FRIEND, IF, IMPL, IMPLS, IMPORT, IN, INTERFACE, LET, LIBRARY,
-      LIKE, MATCH, NAMESPACE, NOT, OBSERVE, OR, OVERRIDE, PACKAGE, PARTIAL, PRIVATE, PROTECTED, REQUIRE, RETURN, RETURNED,
-      SELF, SELF_TYPE, TEMPLATE, THEN, TYPE, VAR, VIRTUAL, WHERE, WHILE,
+      ABSTRACT, ADAPT, ALIAS, AND, AS, AUTO, BASE, BREAK, CORE, CASE, CHOICE, CLASS, CONSTRAINT, CONTINUE, DEFAULT,
+      DESTROY, ELSE, EXPORT, EXTEND, FINAL, FN, FOR, FORALL, FRIEND, GENERIC, IF, IMPL, IMPLS, IMPORT, IN, INTERFACE, LET, LIBRARY,
+      LIKE, MATCH, NAMESPACE, NOT, OBSERVE, OR, OVERRIDE, PACKAGE, PARTIAL, PRIVATE, PROTECTED, REF, REQUIRE, RETURN, RETURNED,
+      RUNTIME, SELF, SELF_TYPE, TEMPLATE, THEN, TYPE, VAR, VIRTUAL, WHERE, WHILE,
     )
 
     @JvmField
@@ -211,66 +212,67 @@ class CbTokenId {
     const val RAW_IDENTIFIER = 55
     const val ABSTRACT = 56
     const val ADAPT = 57
-    const val ADDR = 58
-    const val ALIAS = 59
-    const val AND = 60
-    const val AS = 61
-    const val AUTO = 62
-    const val BASE = 63
-    const val BREAK = 64
-    const val CORE = 65
-    const val CASE = 66
-    const val CHOICE = 67
-    const val CLASS = 68
-    const val CONSTRAINT = 69
-    const val CONTINUE = 70
-    const val DEFAULT = 71
-    const val DESTROY = 72
-    const val ELSE = 73
-    const val EXPORT = 74
-    const val EXTEND = 75
-    const val EXTERN = 76
-    const val FINAL = 77
-    const val FN = 78
-    const val FOR = 79
-    const val FORALL = 80
-    const val FRIEND = 81
-    const val IF = 82
-    const val IMPL = 83
-    const val IMPLS = 84
-    const val IMPORT = 85
-    const val IN = 86
-    const val INTERFACE = 87
-    const val LET = 88
-    const val LIBRARY = 89
-    const val LIKE = 90
-    const val MATCH = 91
-    const val NAMESPACE = 92
-    const val NOT = 93
-    const val OBSERVE = 94
-    const val OR = 95
-    const val OVERRIDE = 96
-    const val PACKAGE = 97
-    const val PARTIAL = 98
-    const val PRIVATE = 99
-    const val PROTECTED = 100
+    const val ALIAS = 58
+    const val AND = 59
+    const val AS = 60
+    const val AUTO = 61
+    const val BASE = 62
+    const val BREAK = 63
+    const val CORE = 64
+    const val CASE = 65
+    const val CHOICE = 66
+    const val CLASS = 67
+    const val CONSTRAINT = 68
+    const val CONTINUE = 69
+    const val DEFAULT = 70
+    const val DESTROY = 71
+    const val ELSE = 72
+    const val EXPORT = 73
+    const val EXTEND = 74
+    const val FINAL = 75
+    const val FN = 76
+    const val FOR = 77
+    const val FORALL = 78
+    const val FRIEND = 79
+    const val GENERIC = 80
+    const val IF = 81
+    const val IMPL = 82
+    const val IMPLS = 83
+    const val IMPORT = 84
+    const val IN = 85
+    const val INTERFACE = 86
+    const val LET = 87
+    const val LIBRARY = 88
+    const val LIKE = 89
+    const val MATCH = 90
+    const val NAMESPACE = 91
+    const val NOT = 92
+    const val OBSERVE = 93
+    const val OR = 94
+    const val OVERRIDE = 95
+    const val PACKAGE = 96
+    const val PARTIAL = 97
+    const val PRIVATE = 98
+    const val PROTECTED = 99
+    const val REF = 100
     const val REQUIRE = 101
     const val RETURN = 102
     const val RETURNED = 103
-    const val SELF = 104
-    const val SELF_TYPE = 105
-    const val TEMPLATE = 106
-    const val THEN = 107
-    const val TYPE = 108
-    const val VAR = 109
-    const val VIRTUAL = 110
-    const val WHERE = 111
-    const val WHILE = 112
-    const val NUMERIC_TYPE_LITERAL = 113
-    const val STRING = 114
-    const val RAW_STRING = 115
-    const val BLOCK_STRING = 116
-    const val RAW_BLOCK_STRING = 117
+    const val RUNTIME = 104
+    const val SELF = 105
+    const val SELF_TYPE = 106
+    const val TEMPLATE = 107
+    const val THEN = 108
+    const val TYPE = 109
+    const val VAR = 110
+    const val VIRTUAL = 111
+    const val WHERE = 112
+    const val WHILE = 113
+    const val NUMERIC_TYPE_LITERAL = 114
+    const val STRING = 115
+    const val RAW_STRING = 116
+    const val BLOCK_STRING = 117
+    const val RAW_BLOCK_STRING = 118
   }
 }
 
