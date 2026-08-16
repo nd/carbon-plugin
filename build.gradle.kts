@@ -38,6 +38,8 @@ intellijPlatform {
             Plugin now parses imports and reports an attempt to export a package.
         """.trimIndent()
     }
+
+    buildSearchableOptions = false
 }
 
 tasks {
