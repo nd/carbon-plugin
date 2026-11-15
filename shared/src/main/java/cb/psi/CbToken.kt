@@ -4,7 +4,7 @@ import cb.CbLanguage
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 
-class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
+class CbToken(val name: String, val id: Int, val kind: String? = null) : IElementType(name, CbLanguage) {
 
   companion object {
     @JvmField val WHITESPACE = CbToken("whitespace", CbTokenId.WHITESPACE)
@@ -46,7 +46,7 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
     @JvmField val LESS = CbToken("LESS", CbTokenId.LESS)
     @JvmField val MINUS = CbToken("MINUS", CbTokenId.MINUS)
     @JvmField val PERCENT = CbToken("PERCENT", CbTokenId.PERCENT)
-    @JvmField val PERIOD = CbToken("PERIOD", CbTokenId.PERIOD)
+    @JvmField val PERIOD = CbToken("PERIOD", CbTokenId.PERIOD, "Period")
     @JvmField val PIPE = CbToken("PIPE", CbTokenId.PIPE)
     @JvmField val PLUS = CbToken("PLUS", CbTokenId.PLUS)
     @JvmField val QUESTION = CbToken("QUESTION", CbTokenId.QUESTION)
@@ -54,15 +54,15 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
     @JvmField val STAR = CbToken("STAR", CbTokenId.STAR)
     @JvmField val TILDE = CbToken("TILDE", CbTokenId.TILDE)
     @JvmField val COMMA = CbToken("COMMA", CbTokenId.COMMA)
-    @JvmField val SEMI = CbToken("SEMI", CbTokenId.SEMI)
+    @JvmField val SEMI = CbToken("SEMI", CbTokenId.SEMI, "Semi")
     @JvmField val OPEN_BRACKET = CbToken("OPEN_BRACKET", CbTokenId.OPEN_BRACKET)
     @JvmField val CLOSE_BRACKET = CbToken("CLOSE_BRACKET", CbTokenId.CLOSE_BRACKET)
-    @JvmField val OPEN_PAREN = CbToken("OPEN_PAREN", CbTokenId.OPEN_PAREN)
-    @JvmField val CLOSE_PAREN = CbToken("CLOSE_PAREN", CbTokenId.CLOSE_PAREN)
-    @JvmField val OPEN_BRACE = CbToken("OPEN_BRACE", CbTokenId.OPEN_BRACE)
-    @JvmField val CLOSE_BRACE = CbToken("CLOSE_BRACE", CbTokenId.CLOSE_BRACE)
+    @JvmField val OPEN_PAREN = CbToken("OPEN_PAREN", CbTokenId.OPEN_PAREN, "OpenParen")
+    @JvmField val CLOSE_PAREN = CbToken("CLOSE_PAREN", CbTokenId.CLOSE_PAREN, "CloseParen")
+    @JvmField val OPEN_BRACE = CbToken("OPEN_BRACE", CbTokenId.OPEN_BRACE, "OpenCurlyBrace")
+    @JvmField val CLOSE_BRACE = CbToken("CLOSE_BRACE", CbTokenId.CLOSE_BRACE, "CloseCurlyBrace")
 
-    @JvmField val IDENTIFIER = CbToken("IDENTIFIER", CbTokenId.IDENTIFIER)
+    @JvmField val IDENTIFIER = CbToken("IDENTIFIER", CbTokenId.IDENTIFIER, "Identifier")
     @JvmField val RAW_IDENTIFIER = CbToken("RAW_IDENTIFIER", CbTokenId.RAW_IDENTIFIER)
 
     @JvmField val ABSTRACT = CbToken("abstract", CbTokenId.ABSTRACT)
@@ -85,7 +85,7 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
     @JvmField val EXPORT = CbToken("export", CbTokenId.EXPORT)
     @JvmField val EXTEND = CbToken("extend", CbTokenId.EXTEND)
     @JvmField val FINAL = CbToken("final", CbTokenId.FINAL)
-    @JvmField val FN = CbToken("fn", CbTokenId.FN)
+    @JvmField val FN = CbToken("fn", CbTokenId.FN, "Fn")
     @JvmField val FOR = CbToken("for", CbTokenId.FOR)
     @JvmField val FORALL = CbToken("forall", CbTokenId.FORALL)
     @JvmField val FRIEND = CbToken("friend", CbTokenId.FRIEND)
@@ -111,7 +111,7 @@ class CbToken(val name: String, val id: Int) : IElementType(name, CbLanguage) {
     @JvmField val PROTECTED = CbToken("protected", CbTokenId.PROTECTED)
     @JvmField val REF = CbToken("ref", CbTokenId.REF)
     @JvmField val REQUIRE = CbToken("require", CbTokenId.REQUIRE)
-    @JvmField val RETURN = CbToken("return", CbTokenId.RETURN)
+    @JvmField val RETURN = CbToken("return", CbTokenId.RETURN, "Return")
     @JvmField val RETURNED = CbToken("returned", CbTokenId.RETURNED)
     @JvmField val RUNTIME = CbToken("runtime", CbTokenId.RUNTIME)
     @JvmField val SELF = CbToken("self", CbTokenId.SELF)
