@@ -1,3 +1,4 @@
+import org.jetbrains.changelog.Changelog
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.aware.SplitModeAware
 
@@ -7,6 +8,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
     id("rpc") apply false
     id("org.jetbrains.kotlin.plugin.serialization") apply false
+    id("org.jetbrains.changelog") version "2.2.1"
 }
 
 subprojects {
@@ -29,7 +31,20 @@ dependencies {
     }
 }
 
+changelog {
+    groups.empty()
+}
+
 intellijPlatform {
     splitMode = true
     pluginInstallationTarget = SplitModeAware.PluginInstallationTarget.BOTH
+
+    pluginConfiguration {
+        changeNotes = provider {
+            changelog.renderItem(
+                changelog.getOrNull(project.version.toString()) ?: changelog.getUnreleased(),
+                Changelog.OutputType.HTML
+            )
+        }
+    }
 }
