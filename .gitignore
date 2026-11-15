@@ -1,14 +1,19 @@
 .gradle
 build/
 !gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
+!backend/sources/main/**/build/
+!backend/sources/test/**/build/
 
 ### IntelliJ IDEA ###
 .idea
 *.iws
 *.iml
 *.ipr
-*.lock
-.kotlin
-.intellijPlatform
+out/
+!backend/sources/main/**/out/
+!backend/sources/test/**/out/
+.intellijPlatform/
+.kotlin/
+
+### Mac OS ###
+.DS_Store
