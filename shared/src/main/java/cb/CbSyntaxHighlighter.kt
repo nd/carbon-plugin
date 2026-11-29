@@ -43,6 +43,9 @@ class CbSyntaxAttributes {
       put(CbToken.RawStringLiteral, arrayOf(DefaultLanguageHighlighterColors.STRING))
       put(CbToken.BlockStringLiteral, arrayOf(DefaultLanguageHighlighterColors.STRING))
       put(CbToken.RawBlockStringLiteral, arrayOf(DefaultLanguageHighlighterColors.STRING))
+      put(CbToken.CharLiteral, arrayOf(DefaultLanguageHighlighterColors.STRING))
+      put(CbToken.RawCharLiteral, arrayOf(DefaultLanguageHighlighterColors.STRING))
+      put(CbToken.DollarIntLiteral, arrayOf(DefaultLanguageHighlighterColors.PARAMETER))
 
       CbToken.OPERATORS.forEach {
         put(it, arrayOf(DefaultLanguageHighlighterColors.OPERATION_SIGN))

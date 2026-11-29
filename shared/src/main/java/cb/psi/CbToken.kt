@@ -134,12 +134,46 @@ class CbToken(
     @JvmField val BlockStringLiteral = CbToken("BlockStringLiteral", CbTokenId.BLOCK_STRING, kind = "StringLiteral")
     @JvmField val RawBlockStringLiteral = CbToken("RawBlockStringLiteral", CbTokenId.RAW_BLOCK_STRING, kind = "StringLiteral")
 
+    @JvmField val Array = CbToken("Array", CbTokenId.ARRAY, "array")
+    @JvmField val Bool = CbToken("Bool", CbTokenId.BOOL, "bool")
+    @JvmField val Char = CbToken("Char", CbTokenId.CHAR, "char")
+    @JvmField val Const = CbToken("Const", CbTokenId.CONST, "const")
+    @JvmField val Cpp = CbToken("Cpp", CbTokenId.CPP, "Cpp")
+    @JvmField val Eval = CbToken("Eval", CbTokenId.EVAL, "eval")
+    @JvmField val Expand = CbToken("Expand", CbTokenId.EXPAND, "expand")
+    @JvmField val Extern = CbToken("Extern", CbTokenId.EXTERN, "extern")
+    @JvmField val False = CbToken("False", CbTokenId.FALSE, "false")
+    @JvmField val Form = CbToken("Form", CbTokenId.FORM, "form")
+    @JvmField val Inline = CbToken("Inline", CbTokenId.INLINE, "inline")
+    @JvmField val MatchFirst = CbToken("MatchFirst", CbTokenId.MATCH_FIRST, "match_first")
+    @JvmField val MustEval = CbToken("MustEval", CbTokenId.MUST_EVAL, "musteval")
+    @JvmField val Static = CbToken("Static", CbTokenId.STATIC, "static")
+    @JvmField val Str = CbToken("Str", CbTokenId.STR, "str")
+    @JvmField val True = CbToken("True", CbTokenId.TRUE, "true")
+    @JvmField val TypeOf = CbToken("TypeOf", CbTokenId.TYPE_OF, "typeof")
+    @JvmField val Underscore = CbToken("Underscore", CbTokenId.UNDERSCORE, "_")
+    @JvmField val Unsafe = CbToken("Unsafe", CbTokenId.UNSAFE, "unsafe")
+    @JvmField val Unused = CbToken("Unused", CbTokenId.UNUSED, "unused")
+    @JvmField val Val = CbToken("Val", CbTokenId.VAL, "val")
+
+    @JvmField val LessEqualGreater = CbToken("LessEqualGreater", CbTokenId.LESS_EQUAL_GREATER, "<=>")
+    @JvmField val MinusGreaterQuestion = CbToken("MinusGreaterQuestion", CbTokenId.MINUS_GREATER_QUESTION, "->?")
+    @JvmField val At = CbToken("At", CbTokenId.AT, "@")
+    @JvmField val Backslash = CbToken("Backslash", CbTokenId.BACKSLASH, "\\")
+    @JvmField val PeriodPeriodPeriod = CbToken("PeriodPeriodPeriod", CbTokenId.PERIOD_PERIOD_PERIOD, "...")
+    @JvmField val ColonQuestion = CbToken("ColonQuestion", CbTokenId.COLON_QUESTION, ":?")
+
+    @JvmField val CharLiteral = CbToken("CharLiteral", CbTokenId.CHAR_LITERAL)
+    @JvmField val RawCharLiteral = CbToken("RawCharLiteral", CbTokenId.RAW_CHAR_LITERAL, kind = "CharLiteral")
+    @JvmField val DollarIntLiteral = CbToken("DollarIntLiteral", CbTokenId.DOLLAR_INT_LITERAL)
+
     @JvmField
     val KEYWORDS = arrayOf(
       Abstract, Adapt, Alias, And, As, Auto, Base, Break, Core, Case, Choice, Class, Constraint, Continue, Default,
       Else, Export, Extend, Final, Fn, For, Forall, Friend, Generic, If, Impl, Impls, Import, In, Interface, Let, Library,
       Like, Match, Namespace, Not, Observe, Or, Override, Package, Partial, Private, Protected, Ref, Require, Return, Returned,
       Runtime, SelfValueIdentifier, SelfTypeIdentifier, Template, Then, Type, Var, Virtual, Where, While,
+      Array, Bool, Char, Const, Cpp, Eval, Expand, Extern, False, Form, Inline, MatchFirst, MustEval, Static, Str, True, TypeOf, Underscore, Unsafe, Unused, Val,
     )
 
     @JvmField
@@ -148,12 +182,15 @@ class CbToken(
       EqualGreater, ExclaimEqual, GreaterEqual, GreaterGreater, LessEqual, LessGreater, LessLess, LessMinus,
       MinusEqual, MinusGreater, MinusMinus, PercentEqual, PipeEqual, PlusEqual, PlusPlus, SlashEqual,
       StarEqual, TildeEqual, Amp, Caret, Colon, Equal, Exclaim, Greater, Less, Minus, Percent, Pipe, Plus, Question,
-      Slash, Star, Tilde
+      Slash, Star, Tilde, LessEqualGreater, MinusGreaterQuestion, At, Backslash,
+      PeriodPeriodPeriod, ColonQuestion,
     )
 
     @JvmField val WHITESPACES = TokenSet.create(Whitespace, Newline)
     @JvmField val IDENTIFIERS = TokenSet.create(Identifier, RawIdentifier)
     @JvmField val STRINGS = TokenSet.create(StringLiteral, RawStringLiteral, BlockStringLiteral, RawBlockStringLiteral)
+    @JvmField val CHARS = TokenSet.create(CharLiteral, RawCharLiteral)
+    @JvmField val STRING_AND_CHAR_LITERALS = TokenSet.orSet(STRINGS, CHARS)
     @JvmField val COMMENTS = TokenSet.create(Comment)
   }
 }
@@ -278,6 +315,36 @@ class CbTokenId {
     const val RAW_STRING = 116
     const val BLOCK_STRING = 117
     const val RAW_BLOCK_STRING = 118
+    const val ARRAY = 119
+    const val BOOL = 120
+    const val CHAR = 121
+    const val CONST = 122
+    const val CPP = 123
+    const val EVAL = 124
+    const val EXPAND = 125
+    const val EXTERN = 126
+    const val FALSE = 127
+    const val FORM = 128
+    const val INLINE = 129
+    const val MATCH_FIRST = 130
+    const val MUST_EVAL = 131
+    const val STATIC = 132
+    const val STR = 133
+    const val TRUE = 134
+    const val TYPE_OF = 135
+    const val UNDERSCORE = 136
+    const val UNSAFE = 137
+    const val UNUSED = 138
+    const val VAL = 139
+    const val LESS_EQUAL_GREATER = 140
+    const val MINUS_GREATER_QUESTION = 141
+    const val AT = 142
+    const val BACKSLASH = 143
+    const val CHAR_LITERAL = 144
+    const val RAW_CHAR_LITERAL = 145
+    const val DOLLAR_INT_LITERAL = 146
+    const val PERIOD_PERIOD_PERIOD = 147
+    const val COLON_QUESTION = 148
   }
 }
 

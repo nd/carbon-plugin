@@ -14,10 +14,15 @@ class CbToolchainLexerTest {
 
   @Test
   fun basic_syntax() {
-    checkTokens("toolchain/lex/testdata/basic_syntax.carbon", ignoreMismatch = setOf("Str"))
+    checkTokens("toolchain/lex/testdata/basic_syntax.carbon")
   }
 
-  //@Test
+  @Test
+  fun keywords() {
+    checkTokens("toolchain/lex/testdata/keywords.carbon")
+  }
+
+  @Test
   fun periods() {
     checkTokens("toolchain/lex/testdata/periods.carbon")
   }
@@ -27,14 +32,25 @@ class CbToolchainLexerTest {
     checkTokens("toolchain/lex/testdata/printing_digit_padding.carbon")
   }
 
-  //@Test
+  @Test
   fun printing_integer_literal() {
-    checkTokens("toolchain/lex/testdata/printing_integer_literal.carbon")
+    checkTokens(
+      "toolchain/lex/testdata/printing_integer_literal.carbon",
+      mapOf(CbToken.Number.kind to "IntLiteral")
+    )
+  }
+
+  @Test
+  fun printing_real_literal() {
+    checkTokens(
+      "toolchain/lex/testdata/printing_real_literal.carbon",
+      mapOf(CbToken.Number.kind to "RealLiteral")
+    )
   }
 
   fun checkTokens(
     carbonTestFile: String,
-    ignoreMismatch: Set<String> = setOf(),
+    kindMapping: Map<String, String> = mapOf(),
   ) {
     val carbonLangDir = "../../carbon-lang" // expect carbon-lang near the carbon-plugin
     val testFile = Path.of("$carbonLangDir/$carbonTestFile")
@@ -59,10 +75,10 @@ class CbToolchainLexerTest {
           val expectedTokenKind = properties["kind"]
           if (expectedTokenKind != null && expectedTokenKind !in skipKinds) {
             val (token, text) = tokens.removeFirst()
-            if (expectedTokenKind !in ignoreMismatch) {
-              assertEquals(expectedTokenKind, (token as CbToken).kind)
-              assertEquals(properties["spelling"], text)
-            }
+            val kind = (token as CbToken).kind
+            val actualKind = kindMapping[kind] ?: kind
+            assertEquals(expectedTokenKind, actualKind)
+            assertEquals(properties["spelling"], text)
           }
         }
       } else if (token !in CbToken.COMMENTS && token !in CbToken.WHITESPACES) {

@@ -7,3 +7,4 @@
 ### Changed
 
 - Split plugin into shared/frontend/backend modules
+- Update lexer to support new tokens

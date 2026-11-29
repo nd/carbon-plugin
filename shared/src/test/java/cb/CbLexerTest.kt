@@ -82,12 +82,18 @@ class CbLexerTest : LexerTestCase() {
     println("}")
   }
 
-  fun testKeywordHash() {
+  fun testKeywordHashIsPerfect() {
+    val unique = collides(-3750763034362895579L, CbLexer.KEYWORD_HASH_MUL, CbLexer.KEYWORD_HASH_SHIFT)
+    assertEquals("Keyword hash collides, run _testFindKeywordHash", CbToken.KEYWORDS.size, unique)
+  }
+
+  // Unbounded search for new hash parameters, run manually when keywords change.
+  fun _testFindKeywordHash() {
     val initialHash = -3750763034362895579L
-    var mul = 105243L
+    var mul = 392095L
     var maxUnique = 0
     while (true) {
-      for (i in 0..8) {
+      for (i in 0..16) {
         val uniqueCount = collides(initialHash, mul, i)
         if (uniqueCount > maxUnique) {
           println("$uniqueCount/${CbToken.KEYWORDS.size} unique: initialHash=$initialHash, mul=$mul, shift=$i")

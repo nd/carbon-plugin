@@ -31,7 +31,7 @@ class CbParserDefinition : ParserDefinition {
   }
 
   override fun getStringLiteralElements(): TokenSet {
-    return CbToken.STRINGS
+    return CbToken.STRING_AND_CHAR_LITERALS
   }
 
   override fun getWhitespaceTokens(): TokenSet {
