@@ -51,7 +51,7 @@ class CbToolchainLexerTest {
       if (token == null) {
         break
       }
-      if (token == CbToken.COMMENT) {
+      if (token == CbToken.Comment) {
         val commentText = lexer.tokenText
         val text = commentText.removePrefix("// CHECK:STDOUT:")
         if (text != commentText) { // comment was starting with the prefix

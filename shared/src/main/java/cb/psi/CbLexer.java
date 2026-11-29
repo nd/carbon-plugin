@@ -84,28 +84,28 @@ public class CbLexer extends LexerBase {
     switch (c) {
       case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' -> readNumber();
       case ' ', '\t' -> readWhitespace();
-      case '\n' -> readToken(CbToken.NEWLINE);
+      case '\n' -> readToken(CbToken.Newline);
       case '/' -> readCommentOrSlash();
-      case '.' -> readToken(CbToken.PERIOD);
-      case '(' -> readToken(CbToken.OPEN_PAREN);
-      case ')' -> readToken(CbToken.CLOSE_PAREN);
-      case '[' -> readToken(CbToken.OPEN_BRACKET);
-      case ']' -> readToken(CbToken.CLOSE_BRACKET);
-      case '{' -> readToken(CbToken.OPEN_BRACE);
-      case '}' -> readToken(CbToken.CLOSE_BRACE);
-      case ';' -> readToken(CbToken.SEMI);
-      case ',' -> readToken(CbToken.COMMA);
-      case '?' -> readToken(CbToken.QUESTION);
-      case '%' -> readTokenEq(CbToken.PERCENT, CbToken.PERCENT_EQ);
-      case '&' -> readTokenEq(CbToken.AMP, CbToken.AMP_EQ);
-      case '^' -> readTokenEq(CbToken.CARET, CbToken.CARET_EQ);
-      case '*' -> readTokenEq(CbToken.STAR, CbToken.STAR_EQ);
-      case '~' -> readTokenEq(CbToken.TILDE, CbToken.TILDE_EQ);
-      case '|' -> readTokenEq(CbToken.PIPE, CbToken.PIPE_EQ);
-      case '!' -> readTokenEq(CbToken.EXCL, CbToken.EXCL_EQ);
-      case '+' -> readTokenEq(CbToken.PLUS, CbToken.PLUS_EQ, '+', CbToken.PLUS_PLUS);
-      case ':' -> readTokenEq(CbToken.COLON, CbToken.COLON_EQ, '!', CbToken.COLON_EXCL);
-      case '=' -> readTokenEq(CbToken.EQ, CbToken.EQ_EQ, '>', CbToken.EQ_GREATER);
+      case '.' -> readToken(CbToken.Period);
+      case '(' -> readToken(CbToken.OpenParen);
+      case ')' -> readToken(CbToken.CloseParen);
+      case '[' -> readToken(CbToken.OpenSquareBracket);
+      case ']' -> readToken(CbToken.CloseSquareBracket);
+      case '{' -> readToken(CbToken.OpenCurlyBrace);
+      case '}' -> readToken(CbToken.CloseCurlyBrace);
+      case ';' -> readToken(CbToken.Semi);
+      case ',' -> readToken(CbToken.Comma);
+      case '?' -> readToken(CbToken.Question);
+      case '%' -> readTokenEq(CbToken.Percent, CbToken.PercentEqual);
+      case '&' -> readTokenEq(CbToken.Amp, CbToken.AmpEqual);
+      case '^' -> readTokenEq(CbToken.Caret, CbToken.CaretEqual);
+      case '*' -> readTokenEq(CbToken.Star, CbToken.StarEqual);
+      case '~' -> readTokenEq(CbToken.Tilde, CbToken.TildeEqual);
+      case '|' -> readTokenEq(CbToken.Pipe, CbToken.PipeEqual);
+      case '!' -> readTokenEq(CbToken.Exclaim, CbToken.ExclaimEqual);
+      case '+' -> readTokenEq(CbToken.Plus, CbToken.PlusEqual, '+', CbToken.PlusPlus);
+      case ':' -> readTokenEq(CbToken.Colon, CbToken.ColonEqual, '!', CbToken.ColonExclaim);
+      case '=' -> readTokenEq(CbToken.Equal, CbToken.EqualEqual, '>', CbToken.EqualGreater);
       case '-' -> readMinus();
       case '>' -> readGreater();
       case '<' -> readLess();
@@ -122,7 +122,7 @@ public class CbLexer extends LexerBase {
 
   private void readNumber() {
     myTokenStart = myOffset;
-    myToken = CbToken.NUMBER;
+    myToken = CbToken.Number;
     char c = myBuffer.charAt(myOffset++);
     boolean[] valid = empty;
     char exponent = 0;
@@ -192,7 +192,7 @@ public class CbLexer extends LexerBase {
   }
 
   private void readWhitespace() {
-    myToken = CbToken.WHITESPACE;
+    myToken = CbToken.Whitespace;
     myTokenStart = myOffset;
     myOffset++;
     while (myOffset < myEndOffset) {
@@ -209,14 +209,14 @@ public class CbLexer extends LexerBase {
   private void readCommentOrSlash() {
     myTokenStart = myOffset;
     if (myOffset + 1 < myEndOffset && myBuffer.charAt(myOffset + 1) == '/') {
-      myToken = CbToken.COMMENT;
+      myToken = CbToken.Comment;
       myOffset += 2;
       while (myOffset < myEndOffset && myBuffer.charAt(myOffset) != '\n') {
         myOffset++;
       }
       myTokenEnd = myOffset;
     } else {
-      readTokenEq(CbToken.SLASH, CbToken.SLASH_EQ);
+      readTokenEq(CbToken.Slash, CbToken.SlashEqual);
     }
   }
 
@@ -262,18 +262,18 @@ public class CbLexer extends LexerBase {
 
   private void readMinus() {
     myTokenStart = myOffset;
-    myToken = CbToken.MINUS;
+    myToken = CbToken.Minus;
     int length = 1;
     if (myOffset + 1 < myEndOffset) {
       char c = myBuffer.charAt(myOffset + 1);
       if (c == '-') {
-        myToken = CbToken.MINUS_MINUS;
+        myToken = CbToken.MinusMinus;
         length = 2;
       } else if (c == '>') {
-        myToken = CbToken.MINUS_GREATER;
+        myToken = CbToken.MinusGreater;
         length = 2;
       } else if (c == '=') {
-        myToken = CbToken.MINUS_EQ;
+        myToken = CbToken.MinusEqual;
         length = 2;
       }
     }
@@ -287,18 +287,18 @@ public class CbLexer extends LexerBase {
     // >>
     // >>=
     myTokenStart = myOffset;
-    myToken = CbToken.GREATER;
+    myToken = CbToken.Greater;
     int length = 1;
     if (myOffset + 1 < myEndOffset) {
       char c = myBuffer.charAt(myOffset + 1);
       if (c == '=') {
-        myToken = CbToken.GREATER_EQ;
+        myToken = CbToken.GreaterEqual;
         length = 2;
       } else if (c == '>') {
-        myToken = CbToken.GREATER_GREATER;
+        myToken = CbToken.GreaterGreater;
         length = 2;
         if (myOffset + 2 < myEndOffset && myBuffer.charAt(myOffset + 2) == '=') {
-          myToken = CbToken.GREATER_GREATER_EQ;
+          myToken = CbToken.GreaterGreaterEqual;
           length = 3;
         }
       }
@@ -315,24 +315,24 @@ public class CbLexer extends LexerBase {
     // <<
     // <<=
     myTokenStart = myOffset;
-    myToken = CbToken.LESS;
+    myToken = CbToken.Less;
     int length = 1;
     if (myOffset + 1 < myEndOffset) {
       char c = myBuffer.charAt(myOffset + 1);
       if (c == '=') {
-        myToken = CbToken.LESS_EQ;
+        myToken = CbToken.LessEqual;
         length = 2;
       } else if (c == '>') {
-        myToken = CbToken.LESS_GREATER;
+        myToken = CbToken.LessGreater;
         length = 2;
       } else if (c == '-') {
-        myToken = CbToken.LESS_MINUS;
+        myToken = CbToken.LessMinus;
         length = 2;
       } else if (c == '<') {
-        myToken = CbToken.LESS_LESS;
+        myToken = CbToken.LessLess;
         length = 2;
         if (myOffset + 2 < myEndOffset && myBuffer.charAt(myOffset + 2) == '=') {
-          myToken = CbToken.LESS_LESS_EQ;
+          myToken = CbToken.LessLessEqual;
           length = 3;
         }
       }
@@ -368,7 +368,7 @@ public class CbLexer extends LexerBase {
       myToken = getKeyword(hash, myTokenStart, myOffset);
     }
     if (myToken == null) {
-      myToken = raw ? CbToken.RAW_IDENTIFIER : CbToken.IDENTIFIER;
+      myToken = raw ? CbToken.RawIdentifier : CbToken.Identifier;
     }
     myTokenEnd = myOffset;
     return true;
@@ -390,7 +390,7 @@ public class CbLexer extends LexerBase {
         return null;
       }
     }
-    return Integer.bitCount(n) == 1 && (n & 0b111) == 0 ? CbToken.NUMERIC_TYPE_LITERAL : null;
+    return Integer.bitCount(n) == 1 && (n & 0b111) == 0 ? CbToken.NumericTypeLiteral : null;
   }
 
 
@@ -424,7 +424,7 @@ public class CbLexer extends LexerBase {
       }
       myOffset++;
     }
-    myToken = openingHashCount > 0 ? CbToken.RAW_STRING : CbToken.STRING;
+    myToken = openingHashCount > 0 ? CbToken.RawStringLiteral : CbToken.StringLiteral;
     myTokenEnd = myOffset;
   }
 
@@ -439,7 +439,7 @@ public class CbLexer extends LexerBase {
     if (myOffset == myEndOffset || myBuffer.charAt(myOffset) != '"' && myBuffer.charAt(myOffset) != '\'') {
       // wrong raw string
       myTokenStart = tokenStart;
-      myToken = CbToken.RAW_STRING;
+      myToken = CbToken.RawStringLiteral;
       myTokenEnd = myOffset;
       return;
     }
@@ -470,7 +470,7 @@ public class CbLexer extends LexerBase {
     assert(myBuffer.charAt(myOffset) == '\'');
 
     myTokenStart = startOffset;
-    myToken = openingHashCount > 0 ? CbToken.RAW_BLOCK_STRING : CbToken.BLOCK_STRING;
+    myToken = openingHashCount > 0 ? CbToken.RawBlockStringLiteral : CbToken.BlockStringLiteral;
     myOffset++;
 
     if (myOffset == myEndOffset || myBuffer.charAt(myOffset) != '\'') {
@@ -571,7 +571,7 @@ public class CbLexer extends LexerBase {
   }
 
   private static void hashKeyword(CbToken keyword) {
-    long hash = hashString(keyword.getName());
+    long hash = hashString(keyword.getSpelling());
     int index = getKeywordIndex(hash);
     if (keywordHashes[index] != 0 || keywords[index] != null) {
       throw new IllegalStateException("Hash doesn't produce unique index for all keywords");
@@ -590,7 +590,7 @@ public class CbLexer extends LexerBase {
       return null;
     }
     int length = endOffset - startOffset;
-    String keywordString = keyword.getName();
+    String keywordString = keyword.getSpelling();
     if (keywordString.length() != length) {
       return null;
     }

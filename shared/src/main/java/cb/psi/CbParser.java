@@ -5,10 +5,13 @@ import com.intellij.lang.PsiBuilder;
 import com.intellij.lang.PsiParser;
 import com.intellij.lang.WhitespaceSkippedCallback;
 import com.intellij.psi.tree.IElementType;
+import com.intellij.psi.tree.TokenSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class CbParser implements PsiParser, WhitespaceSkippedCallback {
+
+  private static final TokenSet PACKAGE_NAMES = TokenSet.orSet(CbToken.IDENTIFIERS, TokenSet.create(CbToken.Core));
 
   private int myLine = 0;
 
@@ -37,29 +40,29 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
   private void parsePackage(@NotNull PsiBuilder b) {
     int line = myLine;
     PsiBuilder.Marker m = b.mark();
-    if (b.getTokenType() == CbToken.IMPL) {
+    if (b.getTokenType() == CbToken.Impl) {
       b.advanceLexer();
     }
 
     boolean valid = true;
-    if (b.getTokenType() == CbToken.PACKAGE) {
+    if (b.getTokenType() == CbToken.Package) {
       b.advanceLexer();
-      if (!consume(b, CbToken.IDENTIFIER, CbToken.CORE, "Package name expected")) {
+      if (!consume(b, PACKAGE_NAMES, "Package name expected")) {
         recoverUntilSemiOrNewline(b, line);
         valid = false;
       }
     }
 
     if (valid) {
-      if (consume(b, CbToken.LIBRARY)) {
-        if (!consume(b, CbToken.STRING, "Library name expected")) {
+      if (consume(b, CbToken.Library)) {
+        if (!consume(b, CbToken.STRINGS, "Library name expected")) {
           recoverUntilSemiOrNewline(b, line);
         }
         else {
-          consume(b, CbToken.SEMI, "Missing semicolon");
+          consume(b, CbToken.Semi, "Missing semicolon");
         }
       } else {
-        consume(b, CbToken.SEMI, "Missing semicolon");
+        consume(b, CbToken.Semi, "Missing semicolon");
       }
     }
     m.done(CbAstNodeType.PACKAGE_DECLARATION);
@@ -86,19 +89,16 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
     boolean hasPackage = false;
     boolean recover = false;
     IElementType afterImport = b.getTokenType();
-    if (afterImport == CbToken.IDENTIFIER) {
-      b.advanceLexer();
-      hasPackage = true;
-    } else if (afterImport == CbToken.CORE) {
+    if (PACKAGE_NAMES.contains(afterImport)) {
       b.advanceLexer();
       hasPackage = true;
     }
 
-    if (b.getTokenType() == CbToken.LIBRARY) {
+    if (b.getTokenType() == CbToken.Library) {
       b.advanceLexer();
-      if (b.getTokenType() == CbToken.STRING) {
+      if (CbToken.STRINGS.contains(b.getTokenType())) {
         b.advanceLexer();
-      } else if (b.getTokenType() == CbToken.DEFAULT) {
+      } else if (b.getTokenType() == CbToken.Default) {
         b.advanceLexer();
       } else {
         b.error("Library name expected");
@@ -112,7 +112,7 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
     if (recover) {
       recoverUntilSemiOrNewline(b, line);
     } else {
-      consume(b, CbToken.SEMI, "Missing semicolon");
+      consume(b, CbToken.Semi, "Missing semicolon");
     }
 
     m.done(CbAstNodeType.IMPORT);
@@ -120,9 +120,9 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
 
 
   private void parseExport(@NotNull PsiBuilder b) {
-    assert(b.getTokenType() == CbToken.EXPORT);
+    assert(b.getTokenType() == CbToken.Export);
     IElementType next = b.lookAhead(1);
-    if (next == CbToken.IMPORT) {
+    if (next == CbToken.Import) {
       parseImport(b, true);
     } else {
       b.advanceLexer();
@@ -147,12 +147,8 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
   }
 
 
-  private static boolean consume(@NotNull PsiBuilder b,
-                                 @NotNull IElementType token1,
-                                 @NotNull IElementType token2,
-                                 @Nullable String error) {
-    IElementType t = b.getTokenType();
-    if (t == token1 || t == token2) {
+  private static boolean consume(@NotNull PsiBuilder b, @NotNull TokenSet tokens, @Nullable String error) {
+    if (tokens.contains(b.getTokenType())) {
       b.advanceLexer();
       return true;
     }
@@ -166,7 +162,7 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
   private void recoverUntilSemiOrNewline(@NotNull PsiBuilder b, int startLine) {
     IElementType t;
     while ((t = b.getTokenType()) != null) {
-      if (t == CbToken.SEMI) {
+      if (t == CbToken.Semi) {
         b.advanceLexer();
         break;
       }
@@ -179,7 +175,7 @@ public class CbParser implements PsiParser, WhitespaceSkippedCallback {
 
   @Override
   public void onSkip(IElementType type, int start, int end) {
-    if (type == CbToken.NEWLINE) {
+    if (type == CbToken.Newline) {
       myLine++;
     }
   }

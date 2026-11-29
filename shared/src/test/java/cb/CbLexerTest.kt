@@ -120,7 +120,7 @@ class CbLexerTest : LexerTestCase() {
     val table = Array<CbToken?>(256) { _ -> null}
     var unique = 0
     for (keyword in CbToken.KEYWORDS) {
-      val hash = hashString(initialHash, mul, keyword.name)
+      val hash = hashString(initialHash, mul, keyword.spelling!!)
       val index = ((hash shr shift) and 0xffL).toInt()
       if (table[index] != null) {
         return unique

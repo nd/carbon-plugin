@@ -4,151 +4,158 @@ import cb.CbLanguage
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 
-class CbToken(val name: String, val id: Int, val kind: String? = null) : IElementType(name, CbLanguage) {
+class CbToken(
+  val name: String,
+  val id: Int,
+  val spelling: String? = null, // not null for tokens with fixed spelling, like keywords
+  val kind: String = name,
+) : IElementType(name, CbLanguage) {
 
   companion object {
-    @JvmField val WHITESPACE = CbToken("whitespace", CbTokenId.WHITESPACE)
-    @JvmField val NEWLINE = CbToken("newline", CbTokenId.NEWLINE)
-    @JvmField val COMMENT = CbToken("comment", CbTokenId.COMMENT)
-    @JvmField val NUMBER = CbToken("number", CbTokenId.NUMBER)
+    @JvmField val Whitespace = CbToken("Whitespace", CbTokenId.WHITESPACE)
+    @JvmField val Newline = CbToken("Newline", CbTokenId.NEWLINE)
+    @JvmField val Comment = CbToken("Comment", CbTokenId.COMMENT)
+    @JvmField val Number = CbToken("Number", CbTokenId.NUMBER)
 
-    @JvmField val GREATER_GREATER_EQ = CbToken("GREATER_GREATER_EQ", CbTokenId.GREATER_GREATER_EQ)
-    @JvmField val LESS_LESS_EQ = CbToken("LESS_LESS_EQ", CbTokenId.LESS_LESS_EQ)
-    @JvmField val AMP_EQ = CbToken("AMP_EQ", CbTokenId.AMP_EQ)
-    @JvmField val CARET_EQ = CbToken("CARET_EQ", CbTokenId.CARET_EQ)
-    @JvmField val COLON_EQ = CbToken("COLON_EQ", CbTokenId.COLON_EQ)
-    @JvmField val COLON_EXCL = CbToken("COLON_EXCL", CbTokenId.COLON_EXCL)
-    @JvmField val EQ_EQ = CbToken("EQ_EQ", CbTokenId.EQ_EQ)
-    @JvmField val EQ_GREATER = CbToken("EQ_GREATER", CbTokenId.EQ_GREATER)
-    @JvmField val EXCL_EQ = CbToken("EXCL_EQ", CbTokenId.EXCL_EQ)
-    @JvmField val GREATER_EQ = CbToken("GREATER_EQ", CbTokenId.GREATER_EQ)
-    @JvmField val GREATER_GREATER = CbToken("GREATER_GREATER", CbTokenId.GREATER_GREATER)
-    @JvmField val LESS_EQ = CbToken("LESS_EQ", CbTokenId.LESS_EQ)
-    @JvmField val LESS_GREATER = CbToken("LESS_GREATER", CbTokenId.LESS_GREATER)
-    @JvmField val LESS_LESS = CbToken("LESS_LESS", CbTokenId.LESS_LESS)
-    @JvmField val LESS_MINUS = CbToken("LESS_MINUS", CbTokenId.LESS_MINUS)
-    @JvmField val MINUS_EQ = CbToken("MINUS_EQ", CbTokenId.MINUS_EQ)
-    @JvmField val MINUS_GREATER = CbToken("MINUS_GREATER", CbTokenId.MINUS_GREATER)
-    @JvmField val MINUS_MINUS = CbToken("MINUS_MINUS", CbTokenId.MINUS_MINUS)
-    @JvmField val PERCENT_EQ = CbToken("PERCENT_EQ", CbTokenId.PERCENT_EQ)
-    @JvmField val PIPE_EQ = CbToken("PIPE_EQ", CbTokenId.PIPE_EQ)
-    @JvmField val PLUS_EQ = CbToken("PLUS_EQ", CbTokenId.PLUS_EQ)
-    @JvmField val PLUS_PLUS = CbToken("PLUS_PLUS", CbTokenId.PLUS_PLUS)
-    @JvmField val SLASH_EQ = CbToken("SLASH_EQ", CbTokenId.SLASH_EQ)
-    @JvmField val STAR_EQ = CbToken("STAR_EQ", CbTokenId.STAR_EQ)
-    @JvmField val TILDE_EQ = CbToken("TILDE_EQ", CbTokenId.TILDE_EQ)
-    @JvmField val AMP = CbToken("AMP", CbTokenId.AMP)
-    @JvmField val CARET = CbToken("CARET", CbTokenId.CARET)
-    @JvmField val COLON = CbToken("COLON", CbTokenId.COLON)
-    @JvmField val EQ = CbToken("EQ", CbTokenId.EQ)
-    @JvmField val EXCL = CbToken("EXCL", CbTokenId.EXCL)
-    @JvmField val GREATER = CbToken("GREATER", CbTokenId.GREATER)
-    @JvmField val LESS = CbToken("LESS", CbTokenId.LESS)
-    @JvmField val MINUS = CbToken("MINUS", CbTokenId.MINUS)
-    @JvmField val PERCENT = CbToken("PERCENT", CbTokenId.PERCENT)
-    @JvmField val PERIOD = CbToken("PERIOD", CbTokenId.PERIOD, "Period")
-    @JvmField val PIPE = CbToken("PIPE", CbTokenId.PIPE)
-    @JvmField val PLUS = CbToken("PLUS", CbTokenId.PLUS)
-    @JvmField val QUESTION = CbToken("QUESTION", CbTokenId.QUESTION)
-    @JvmField val SLASH = CbToken("SLASH", CbTokenId.SLASH)
-    @JvmField val STAR = CbToken("STAR", CbTokenId.STAR)
-    @JvmField val TILDE = CbToken("TILDE", CbTokenId.TILDE)
-    @JvmField val COMMA = CbToken("COMMA", CbTokenId.COMMA)
-    @JvmField val SEMI = CbToken("SEMI", CbTokenId.SEMI, "Semi")
-    @JvmField val OPEN_BRACKET = CbToken("OPEN_BRACKET", CbTokenId.OPEN_BRACKET)
-    @JvmField val CLOSE_BRACKET = CbToken("CLOSE_BRACKET", CbTokenId.CLOSE_BRACKET)
-    @JvmField val OPEN_PAREN = CbToken("OPEN_PAREN", CbTokenId.OPEN_PAREN, "OpenParen")
-    @JvmField val CLOSE_PAREN = CbToken("CLOSE_PAREN", CbTokenId.CLOSE_PAREN, "CloseParen")
-    @JvmField val OPEN_BRACE = CbToken("OPEN_BRACE", CbTokenId.OPEN_BRACE, "OpenCurlyBrace")
-    @JvmField val CLOSE_BRACE = CbToken("CLOSE_BRACE", CbTokenId.CLOSE_BRACE, "CloseCurlyBrace")
+    @JvmField val GreaterGreaterEqual = CbToken("GreaterGreaterEqual", CbTokenId.GREATER_GREATER_EQUAL, ">>=")
+    @JvmField val LessLessEqual = CbToken("LessLessEqual", CbTokenId.LESS_LESS_EQUAL, "<<=")
+    @JvmField val AmpEqual = CbToken("AmpEqual", CbTokenId.AMP_EQUAL, "&=")
+    @JvmField val CaretEqual = CbToken("CaretEqual", CbTokenId.CARET_EQUAL, "^=")
+    @JvmField val ColonEqual = CbToken("ColonEqual", CbTokenId.COLON_EQUAL, ":=")
+    @JvmField val ColonExclaim = CbToken("ColonExclaim", CbTokenId.COLON_EXCLAIM, ":!")
+    @JvmField val EqualEqual = CbToken("EqualEqual", CbTokenId.EQUAL_EQUAL, "==")
+    @JvmField val EqualGreater = CbToken("EqualGreater", CbTokenId.EQUAL_GREATER, "=>")
+    @JvmField val ExclaimEqual = CbToken("ExclaimEqual", CbTokenId.EXCLAIM_EQUAL, "!=")
+    @JvmField val GreaterEqual = CbToken("GreaterEqual", CbTokenId.GREATER_EQUAL, ">=")
+    @JvmField val GreaterGreater = CbToken("GreaterGreater", CbTokenId.GREATER_GREATER, ">>")
+    @JvmField val LessEqual = CbToken("LessEqual", CbTokenId.LESS_EQUAL, "<=")
+    @JvmField val LessGreater = CbToken("LessGreater", CbTokenId.LESS_GREATER, "<>")
+    @JvmField val LessLess = CbToken("LessLess", CbTokenId.LESS_LESS, "<<")
+    @JvmField val LessMinus = CbToken("LessMinus", CbTokenId.LESS_MINUS, "<-")
+    @JvmField val MinusEqual = CbToken("MinusEqual", CbTokenId.MINUS_EQUAL, "-=")
+    @JvmField val MinusGreater = CbToken("MinusGreater", CbTokenId.MINUS_GREATER, "->")
+    @JvmField val MinusMinus = CbToken("MinusMinus", CbTokenId.MINUS_MINUS, "--")
+    @JvmField val PercentEqual = CbToken("PercentEqual", CbTokenId.PERCENT_EQUAL, "%=")
+    @JvmField val PipeEqual = CbToken("PipeEqual", CbTokenId.PIPE_EQUAL, "|=")
+    @JvmField val PlusEqual = CbToken("PlusEqual", CbTokenId.PLUS_EQUAL, "+=")
+    @JvmField val PlusPlus = CbToken("PlusPlus", CbTokenId.PLUS_PLUS, "++")
+    @JvmField val SlashEqual = CbToken("SlashEqual", CbTokenId.SLASH_EQUAL, "/=")
+    @JvmField val StarEqual = CbToken("StarEqual", CbTokenId.STAR_EQUAL, "*=")
+    @JvmField val TildeEqual = CbToken("TildeEqual", CbTokenId.TILDE_EQUAL, "~=")
+    @JvmField val Amp = CbToken("Amp", CbTokenId.AMP, "&")
+    @JvmField val Caret = CbToken("Caret", CbTokenId.CARET, "^")
+    @JvmField val Colon = CbToken("Colon", CbTokenId.COLON, ":")
+    @JvmField val Equal = CbToken("Equal", CbTokenId.EQUAL, "=")
+    @JvmField val Exclaim = CbToken("Exclaim", CbTokenId.EXCLAIM, "!")
+    @JvmField val Greater = CbToken("Greater", CbTokenId.GREATER, ">")
+    @JvmField val Less = CbToken("Less", CbTokenId.LESS, "<")
+    @JvmField val Minus = CbToken("Minus", CbTokenId.MINUS, "-")
+    @JvmField val Percent = CbToken("Percent", CbTokenId.PERCENT, "%")
+    @JvmField val Period = CbToken("Period", CbTokenId.PERIOD, ".")
+    @JvmField val Pipe = CbToken("Pipe", CbTokenId.PIPE, "|")
+    @JvmField val Plus = CbToken("Plus", CbTokenId.PLUS, "+")
+    @JvmField val Question = CbToken("Question", CbTokenId.QUESTION, "?")
+    @JvmField val Slash = CbToken("Slash", CbTokenId.SLASH, "/")
+    @JvmField val Star = CbToken("Star", CbTokenId.STAR, "*")
+    @JvmField val Tilde = CbToken("Tilde", CbTokenId.TILDE, "~")
+    @JvmField val Comma = CbToken("Comma", CbTokenId.COMMA, ",")
+    @JvmField val Semi = CbToken("Semi", CbTokenId.SEMI, ";")
+    @JvmField val OpenSquareBracket = CbToken("OpenSquareBracket", CbTokenId.OPEN_SQUARE_BRACKET, "[")
+    @JvmField val CloseSquareBracket = CbToken("CloseSquareBracket", CbTokenId.CLOSE_SQUARE_BRACKET, "]")
+    @JvmField val OpenParen = CbToken("OpenParen", CbTokenId.OPEN_PAREN, "(")
+    @JvmField val CloseParen = CbToken("CloseParen", CbTokenId.CLOSE_PAREN, ")")
+    @JvmField val OpenCurlyBrace = CbToken("OpenCurlyBrace", CbTokenId.OPEN_CURLY_BRACE, "{")
+    @JvmField val CloseCurlyBrace = CbToken("CloseCurlyBrace", CbTokenId.CLOSE_CURLY_BRACE, "}")
 
-    @JvmField val IDENTIFIER = CbToken("IDENTIFIER", CbTokenId.IDENTIFIER, "Identifier")
-    @JvmField val RAW_IDENTIFIER = CbToken("RAW_IDENTIFIER", CbTokenId.RAW_IDENTIFIER)
+    @JvmField val Identifier = CbToken("Identifier", CbTokenId.IDENTIFIER)
+    @JvmField val RawIdentifier = CbToken("RawIdentifier", CbTokenId.RAW_IDENTIFIER, kind = "Identifier")
 
-    @JvmField val ABSTRACT = CbToken("abstract", CbTokenId.ABSTRACT)
-    @JvmField val ADAPT = CbToken("adapt", CbTokenId.ADAPT)
-    @JvmField val ALIAS = CbToken("alias", CbTokenId.ALIAS)
-    @JvmField val AND = CbToken("and", CbTokenId.AND)
-    @JvmField val AS = CbToken("as", CbTokenId.AS)
-    @JvmField val AUTO = CbToken("auto", CbTokenId.AUTO)
-    @JvmField val BASE = CbToken("base", CbTokenId.BASE)
-    @JvmField val BREAK = CbToken("break", CbTokenId.BREAK)
-    @JvmField val CORE = CbToken("Core", CbTokenId.CORE)
-    @JvmField val CASE = CbToken("case", CbTokenId.CASE)
-    @JvmField val CHOICE = CbToken("choice", CbTokenId.CHOICE)
-    @JvmField val CLASS = CbToken("class", CbTokenId.CLASS)
-    @JvmField val CONSTRAINT = CbToken("constraint", CbTokenId.CONSTRAINT)
-    @JvmField val CONTINUE = CbToken("continue", CbTokenId.CONTINUE)
-    @JvmField val DEFAULT = CbToken("default", CbTokenId.DEFAULT)
-    @JvmField val DESTROY = CbToken("destroy", CbTokenId.DESTROY)
-    @JvmField val ELSE = CbToken("else", CbTokenId.ELSE)
-    @JvmField val EXPORT = CbToken("export", CbTokenId.EXPORT)
-    @JvmField val EXTEND = CbToken("extend", CbTokenId.EXTEND)
-    @JvmField val FINAL = CbToken("final", CbTokenId.FINAL)
-    @JvmField val FN = CbToken("fn", CbTokenId.FN, "Fn")
-    @JvmField val FOR = CbToken("for", CbTokenId.FOR)
-    @JvmField val FORALL = CbToken("forall", CbTokenId.FORALL)
-    @JvmField val FRIEND = CbToken("friend", CbTokenId.FRIEND)
-    @JvmField val GENERIC = CbToken("generic", CbTokenId.GENERIC)
-    @JvmField val IF = CbToken("if", CbTokenId.IF)
-    @JvmField val IMPL = CbToken("impl", CbTokenId.IMPL)
-    @JvmField val IMPLS = CbToken("impls", CbTokenId.IMPLS)
-    @JvmField val IMPORT = CbToken("import", CbTokenId.IMPORT)
-    @JvmField val IN = CbToken("in", CbTokenId.IN)
-    @JvmField val INTERFACE = CbToken("interface", CbTokenId.INTERFACE)
-    @JvmField val LET = CbToken("let", CbTokenId.LET)
-    @JvmField val LIBRARY = CbToken("library", CbTokenId.LIBRARY)
-    @JvmField val LIKE = CbToken("like", CbTokenId.LIKE)
-    @JvmField val MATCH = CbToken("match", CbTokenId.MATCH)
-    @JvmField val NAMESPACE = CbToken("namespace", CbTokenId.NAMESPACE)
-    @JvmField val NOT = CbToken("not", CbTokenId.NOT)
-    @JvmField val OBSERVE = CbToken("observe", CbTokenId.OBSERVE)
-    @JvmField val OR = CbToken("or", CbTokenId.OR)
-    @JvmField val OVERRIDE = CbToken("override", CbTokenId.OVERRIDE)
-    @JvmField val PACKAGE = CbToken("package", CbTokenId.PACKAGE)
-    @JvmField val PARTIAL = CbToken("partial", CbTokenId.PARTIAL)
-    @JvmField val PRIVATE = CbToken("private", CbTokenId.PRIVATE)
-    @JvmField val PROTECTED = CbToken("protected", CbTokenId.PROTECTED)
-    @JvmField val REF = CbToken("ref", CbTokenId.REF)
-    @JvmField val REQUIRE = CbToken("require", CbTokenId.REQUIRE)
-    @JvmField val RETURN = CbToken("return", CbTokenId.RETURN, "Return")
-    @JvmField val RETURNED = CbToken("returned", CbTokenId.RETURNED)
-    @JvmField val RUNTIME = CbToken("runtime", CbTokenId.RUNTIME)
-    @JvmField val SELF = CbToken("self", CbTokenId.SELF)
-    @JvmField val SELF_TYPE = CbToken("Self", CbTokenId.SELF_TYPE)
-    @JvmField val TEMPLATE = CbToken("template", CbTokenId.TEMPLATE)
-    @JvmField val THEN = CbToken("then", CbTokenId.THEN)
-    @JvmField val TYPE = CbToken("type", CbTokenId.TYPE)
-    @JvmField val VAR = CbToken("var", CbTokenId.VAR)
-    @JvmField val VIRTUAL = CbToken("virtual", CbTokenId.VIRTUAL)
-    @JvmField val WHERE = CbToken("where", CbTokenId.WHERE)
-    @JvmField val WHILE = CbToken("while", CbTokenId.WHILE)
+    @JvmField val Abstract = CbToken("Abstract", CbTokenId.ABSTRACT, "abstract")
+    @JvmField val Adapt = CbToken("Adapt", CbTokenId.ADAPT, "adapt")
+    @JvmField val Alias = CbToken("Alias", CbTokenId.ALIAS, "alias")
+    @JvmField val And = CbToken("And", CbTokenId.AND, "and")
+    @JvmField val As = CbToken("As", CbTokenId.AS, "as")
+    @JvmField val Auto = CbToken("Auto", CbTokenId.AUTO, "auto")
+    @JvmField val Base = CbToken("Base", CbTokenId.BASE, "base")
+    @JvmField val Break = CbToken("Break", CbTokenId.BREAK, "break")
+    @JvmField val Core = CbToken("Core", CbTokenId.CORE, "Core")
+    @JvmField val Case = CbToken("Case", CbTokenId.CASE, "case")
+    @JvmField val Choice = CbToken("Choice", CbTokenId.CHOICE, "choice")
+    @JvmField val Class = CbToken("Class", CbTokenId.CLASS, "class")
+    @JvmField val Constraint = CbToken("Constraint", CbTokenId.CONSTRAINT, "constraint")
+    @JvmField val Continue = CbToken("Continue", CbTokenId.CONTINUE, "continue")
+    @JvmField val Default = CbToken("Default", CbTokenId.DEFAULT, "default")
+    @JvmField val Destroy = CbToken("Destroy", CbTokenId.DESTROY, "destroy")
+    @JvmField val Else = CbToken("Else", CbTokenId.ELSE, "else")
+    @JvmField val Export = CbToken("Export", CbTokenId.EXPORT, "export")
+    @JvmField val Extend = CbToken("Extend", CbTokenId.EXTEND, "extend")
+    @JvmField val Final = CbToken("Final", CbTokenId.FINAL, "final")
+    @JvmField val Fn = CbToken("Fn", CbTokenId.FN, "fn")
+    @JvmField val For = CbToken("For", CbTokenId.FOR, "for")
+    @JvmField val Forall = CbToken("Forall", CbTokenId.FORALL, "forall")
+    @JvmField val Friend = CbToken("Friend", CbTokenId.FRIEND, "friend")
+    @JvmField val Generic = CbToken("Generic", CbTokenId.GENERIC, "generic")
+    @JvmField val If = CbToken("If", CbTokenId.IF, "if")
+    @JvmField val Impl = CbToken("Impl", CbTokenId.IMPL, "impl")
+    @JvmField val Impls = CbToken("Impls", CbTokenId.IMPLS, "impls")
+    @JvmField val Import = CbToken("Import", CbTokenId.IMPORT, "import")
+    @JvmField val In = CbToken("In", CbTokenId.IN, "in")
+    @JvmField val Interface = CbToken("Interface", CbTokenId.INTERFACE, "interface")
+    @JvmField val Let = CbToken("Let", CbTokenId.LET, "let")
+    @JvmField val Library = CbToken("Library", CbTokenId.LIBRARY, "library")
+    @JvmField val Like = CbToken("Like", CbTokenId.LIKE, "like")
+    @JvmField val Match = CbToken("Match", CbTokenId.MATCH, "match")
+    @JvmField val Namespace = CbToken("Namespace", CbTokenId.NAMESPACE, "namespace")
+    @JvmField val Not = CbToken("Not", CbTokenId.NOT, "not")
+    @JvmField val Observe = CbToken("Observe", CbTokenId.OBSERVE, "observe")
+    @JvmField val Or = CbToken("Or", CbTokenId.OR, "or")
+    @JvmField val Override = CbToken("Override", CbTokenId.OVERRIDE, "override")
+    @JvmField val Package = CbToken("Package", CbTokenId.PACKAGE, "package")
+    @JvmField val Partial = CbToken("Partial", CbTokenId.PARTIAL, "partial")
+    @JvmField val Private = CbToken("Private", CbTokenId.PRIVATE, "private")
+    @JvmField val Protected = CbToken("Protected", CbTokenId.PROTECTED, "protected")
+    @JvmField val Ref = CbToken("Ref", CbTokenId.REF, "ref")
+    @JvmField val Require = CbToken("Require", CbTokenId.REQUIRE, "require")
+    @JvmField val Return = CbToken("Return", CbTokenId.RETURN, "return")
+    @JvmField val Returned = CbToken("Returned", CbTokenId.RETURNED, "returned")
+    @JvmField val Runtime = CbToken("Runtime", CbTokenId.RUNTIME, "runtime")
+    @JvmField val SelfValueIdentifier = CbToken("SelfValueIdentifier", CbTokenId.SELF_VALUE_IDENTIFIER, "self")
+    @JvmField val SelfTypeIdentifier = CbToken("SelfTypeIdentifier", CbTokenId.SELF_TYPE_IDENTIFIER, "Self")
+    @JvmField val Template = CbToken("Template", CbTokenId.TEMPLATE, "template")
+    @JvmField val Then = CbToken("Then", CbTokenId.THEN, "then")
+    @JvmField val Type = CbToken("Type", CbTokenId.TYPE, "type")
+    @JvmField val Var = CbToken("Var", CbTokenId.VAR, "var")
+    @JvmField val Virtual = CbToken("Virtual", CbTokenId.VIRTUAL, "virtual")
+    @JvmField val Where = CbToken("Where", CbTokenId.WHERE, "where")
+    @JvmField val While = CbToken("While", CbTokenId.WHILE, "while")
 
-    @JvmField val NUMERIC_TYPE_LITERAL = CbToken("numeric_type_literal", CbTokenId.NUMERIC_TYPE_LITERAL)
-    @JvmField val STRING = CbToken("STRING", CbTokenId.STRING)
-    @JvmField val RAW_STRING = CbToken("RAW_STRING", CbTokenId.RAW_STRING)
-    @JvmField val BLOCK_STRING = CbToken("BLOCK_STRING", CbTokenId.BLOCK_STRING)
-    @JvmField val RAW_BLOCK_STRING = CbToken("RAW_BLOCK_STRING", CbTokenId.RAW_BLOCK_STRING)
+    @JvmField val NumericTypeLiteral = CbToken("NumericTypeLiteral", CbTokenId.NUMERIC_TYPE_LITERAL)
+    @JvmField val StringLiteral = CbToken("StringLiteral", CbTokenId.STRING)
+    @JvmField val RawStringLiteral = CbToken("RawStringLiteral", CbTokenId.RAW_STRING, kind = "StringLiteral")
+    @JvmField val BlockStringLiteral = CbToken("BlockStringLiteral", CbTokenId.BLOCK_STRING, kind = "StringLiteral")
+    @JvmField val RawBlockStringLiteral = CbToken("RawBlockStringLiteral", CbTokenId.RAW_BLOCK_STRING, kind = "StringLiteral")
 
     @JvmField
-    val KEYWORDS = arrayOf<CbToken>(
-      ABSTRACT, ADAPT, ALIAS, AND, AS, AUTO, BASE, BREAK, CORE, CASE, CHOICE, CLASS, CONSTRAINT, CONTINUE, DEFAULT,
-      DESTROY, ELSE, EXPORT, EXTEND, FINAL, FN, FOR, FORALL, FRIEND, GENERIC, IF, IMPL, IMPLS, IMPORT, IN, INTERFACE, LET, LIBRARY,
-      LIKE, MATCH, NAMESPACE, NOT, OBSERVE, OR, OVERRIDE, PACKAGE, PARTIAL, PRIVATE, PROTECTED, REF, REQUIRE, RETURN, RETURNED,
-      RUNTIME, SELF, SELF_TYPE, TEMPLATE, THEN, TYPE, VAR, VIRTUAL, WHERE, WHILE,
+    val KEYWORDS = arrayOf(
+      Abstract, Adapt, Alias, And, As, Auto, Base, Break, Core, Case, Choice, Class, Constraint, Continue, Default,
+      Destroy, Else, Export, Extend, Final, Fn, For, Forall, Friend, Generic, If, Impl, Impls, Import, In, Interface, Let, Library,
+      Like, Match, Namespace, Not, Observe, Or, Override, Package, Partial, Private, Protected, Ref, Require, Return, Returned,
+      Runtime, SelfValueIdentifier, SelfTypeIdentifier, Template, Then, Type, Var, Virtual, Where, While,
     )
 
     @JvmField
-    val OPERATORS = arrayOf<CbToken>(
-      GREATER_GREATER_EQ, LESS_LESS_EQ, AMP_EQ, CARET_EQ, COLON_EQ, COLON_EXCL, EQ_EQ, EQ_GREATER, EXCL_EQ, GREATER_EQ,
-      GREATER_GREATER, LESS_EQ, LESS_GREATER, LESS_LESS, LESS_MINUS, MINUS_EQ, MINUS_GREATER, MINUS_MINUS, PERCENT_EQ,
-      PIPE_EQ, PLUS_EQ, PLUS_PLUS, SLASH_EQ, STAR_EQ, TILDE_EQ, AMP, CARET, COLON, EQ, EXCL, GREATER, LESS, MINUS,
-      PERCENT, PIPE, PLUS, QUESTION, SLASH, STAR, TILDE
+    val OPERATORS = arrayOf(
+      GreaterGreaterEqual, LessLessEqual, AmpEqual, CaretEqual, ColonEqual, ColonExclaim, EqualEqual,
+      EqualGreater, ExclaimEqual, GreaterEqual, GreaterGreater, LessEqual, LessGreater, LessLess, LessMinus,
+      MinusEqual, MinusGreater, MinusMinus, PercentEqual, PipeEqual, PlusEqual, PlusPlus, SlashEqual,
+      StarEqual, TildeEqual, Amp, Caret, Colon, Equal, Exclaim, Greater, Less, Minus, Percent, Pipe, Plus, Question,
+      Slash, Star, Tilde
     )
 
-    val WHITESPACES = TokenSet.create(WHITESPACE, NEWLINE)
-    val STRINGS = TokenSet.create(STRING, RAW_STRING, BLOCK_STRING, RAW_BLOCK_STRING)
-    val COMMENTS = TokenSet.create(COMMENT)
+    @JvmField val WHITESPACES = TokenSet.create(Whitespace, Newline)
+    @JvmField val IDENTIFIERS = TokenSet.create(Identifier, RawIdentifier)
+    @JvmField val STRINGS = TokenSet.create(StringLiteral, RawStringLiteral, BlockStringLiteral, RawBlockStringLiteral)
+    @JvmField val COMMENTS = TokenSet.create(Comment)
   }
 }
 
@@ -159,36 +166,36 @@ class CbTokenId {
     const val NEWLINE = 2
     const val COMMENT = 3
     const val NUMBER = 4
-    const val GREATER_GREATER_EQ = 5
-    const val LESS_LESS_EQ = 6
-    const val AMP_EQ = 7
-    const val CARET_EQ = 8
-    const val COLON_EQ = 9
-    const val COLON_EXCL = 10
-    const val EQ_EQ = 11
-    const val EQ_GREATER = 12
-    const val EXCL_EQ = 13
-    const val GREATER_EQ = 14
+    const val GREATER_GREATER_EQUAL = 5
+    const val LESS_LESS_EQUAL = 6
+    const val AMP_EQUAL = 7
+    const val CARET_EQUAL = 8
+    const val COLON_EQUAL = 9
+    const val COLON_EXCLAIM = 10
+    const val EQUAL_EQUAL = 11
+    const val EQUAL_GREATER = 12
+    const val EXCLAIM_EQUAL = 13
+    const val GREATER_EQUAL = 14
     const val GREATER_GREATER = 15
-    const val LESS_EQ = 16
+    const val LESS_EQUAL = 16
     const val LESS_GREATER = 17
     const val LESS_LESS = 18
     const val LESS_MINUS = 19
-    const val MINUS_EQ = 20
+    const val MINUS_EQUAL = 20
     const val MINUS_GREATER = 21
     const val MINUS_MINUS = 22
-    const val PERCENT_EQ = 23
-    const val PIPE_EQ = 24
-    const val PLUS_EQ = 25
+    const val PERCENT_EQUAL = 23
+    const val PIPE_EQUAL = 24
+    const val PLUS_EQUAL = 25
     const val PLUS_PLUS = 26
-    const val SLASH_EQ = 27
-    const val STAR_EQ = 28
-    const val TILDE_EQ = 29
+    const val SLASH_EQUAL = 27
+    const val STAR_EQUAL = 28
+    const val TILDE_EQUAL = 29
     const val AMP = 30
     const val CARET = 31
     const val COLON = 32
-    const val EQ = 33
-    const val EXCL = 34
+    const val EQUAL = 33
+    const val EXCLAIM = 34
     const val GREATER = 35
     const val LESS = 36
     const val MINUS = 37
@@ -202,12 +209,12 @@ class CbTokenId {
     const val TILDE = 45
     const val COMMA = 46
     const val SEMI = 47
-    const val OPEN_BRACKET = 48
-    const val CLOSE_BRACKET = 49
+    const val OPEN_SQUARE_BRACKET = 48
+    const val CLOSE_SQUARE_BRACKET = 49
     const val OPEN_PAREN = 50
     const val CLOSE_PAREN = 51
-    const val OPEN_BRACE = 52
-    const val CLOSE_BRACE = 53
+    const val OPEN_CURLY_BRACE = 52
+    const val CLOSE_CURLY_BRACE = 53
     const val IDENTIFIER = 54
     const val RAW_IDENTIFIER = 55
     const val ABSTRACT = 56
@@ -259,8 +266,8 @@ class CbTokenId {
     const val RETURN = 102
     const val RETURNED = 103
     const val RUNTIME = 104
-    const val SELF = 105
-    const val SELF_TYPE = 106
+    const val SELF_VALUE_IDENTIFIER = 105
+    const val SELF_TYPE_IDENTIFIER = 106
     const val TEMPLATE = 107
     const val THEN = 108
     const val TYPE = 109
