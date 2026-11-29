@@ -33,6 +33,10 @@ dependencies {
 
 changelog {
     groups.empty()
+    // Versions are MAJOR.MINOR (e.g. 0.5), not full SemVer.
+    headerParserRegex.set("""(\d+\.\d+(?:\.\d+)?)""".toRegex())
+    // Release headers are just the version, without a date.
+    //header.set(version)
 }
 
 intellijPlatform {
