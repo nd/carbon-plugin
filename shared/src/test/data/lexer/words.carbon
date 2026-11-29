@@ -19,7 +19,6 @@ class
 constraint
 continue
 default
-destroy
 else
 export
 extend

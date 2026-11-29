@@ -85,7 +85,6 @@ class CbToken(
     @JvmField val Constraint = CbToken("Constraint", CbTokenId.CONSTRAINT, "constraint")
     @JvmField val Continue = CbToken("Continue", CbTokenId.CONTINUE, "continue")
     @JvmField val Default = CbToken("Default", CbTokenId.DEFAULT, "default")
-    @JvmField val Destroy = CbToken("Destroy", CbTokenId.DESTROY, "destroy")
     @JvmField val Else = CbToken("Else", CbTokenId.ELSE, "else")
     @JvmField val Export = CbToken("Export", CbTokenId.EXPORT, "export")
     @JvmField val Extend = CbToken("Extend", CbTokenId.EXTEND, "extend")
@@ -138,7 +137,7 @@ class CbToken(
     @JvmField
     val KEYWORDS = arrayOf(
       Abstract, Adapt, Alias, And, As, Auto, Base, Break, Core, Case, Choice, Class, Constraint, Continue, Default,
-      Destroy, Else, Export, Extend, Final, Fn, For, Forall, Friend, Generic, If, Impl, Impls, Import, In, Interface, Let, Library,
+      Else, Export, Extend, Final, Fn, For, Forall, Friend, Generic, If, Impl, Impls, Import, In, Interface, Let, Library,
       Like, Match, Namespace, Not, Observe, Or, Override, Package, Partial, Private, Protected, Ref, Require, Return, Returned,
       Runtime, SelfValueIdentifier, SelfTypeIdentifier, Template, Then, Type, Var, Virtual, Where, While,
     )
@@ -232,7 +231,6 @@ class CbTokenId {
     const val CONSTRAINT = 68
     const val CONTINUE = 69
     const val DEFAULT = 70
-    const val DESTROY = 71
     const val ELSE = 72
     const val EXPORT = 73
     const val EXTEND = 74
