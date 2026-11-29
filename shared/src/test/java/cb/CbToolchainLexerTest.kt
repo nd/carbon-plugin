@@ -44,7 +44,7 @@ class CbToolchainLexerTest {
 
     val lexer = CbLexer()
     lexer.start(text, 0, text.length)
-    val tokens = ArrayDeque<IElementType>()
+    val tokens = ArrayDeque<Pair<IElementType, String>>()
     var token: IElementType?
     while (true) {
       token = lexer.tokenType
@@ -58,14 +58,15 @@ class CbToolchainLexerTest {
           val properties = parse(checkStdout = text)
           val expectedTokenKind = properties["kind"]
           if (expectedTokenKind != null && expectedTokenKind !in skipKinds) {
-            val actualToken = tokens.removeFirstOrNull() as? CbToken
+            val (token, text) = tokens.removeFirst()
             if (expectedTokenKind !in ignoreMismatch) {
-              assertEquals(expectedTokenKind, actualToken?.kind)
+              assertEquals(expectedTokenKind, (token as CbToken).kind)
+              assertEquals(properties["spelling"], text)
             }
           }
         }
       } else if (token !in CbToken.COMMENTS && token !in CbToken.WHITESPACES) {
-        tokens.add(token)
+        tokens.add(token to lexer.tokenText)
       }
       lexer.advance()
     }
