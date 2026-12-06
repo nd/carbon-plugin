@@ -43,6 +43,8 @@ public final class Parse {
       switch (context.topState().kind()) {
         case DeclAsRegular -> HandleDeclScopeLoop.handleDeclAsRegular(context);
         case DeclScopeLoopAsRegular -> HandleDeclScopeLoop.handleDeclScopeLoopAsRegular(context);
+        case ExportName -> HandleImportAndPackage.handleExportName(context);
+        case ExportNameFinish -> HandleImportAndPackage.handleExportNameFinish(context);
         case Import -> HandleImportAndPackage.handleImport(context);
         case Library -> HandleImportAndPackage.handleLibrary(context);
         case Package -> HandleImportAndPackage.handlePackage(context);

@@ -87,6 +87,9 @@ public final class NodeKind extends IElementType {
 
   public static final NodeKind LibrarySpecifier = new NodeKind("LibrarySpecifier");
 
+  public static final NodeKind ExportIntroducer = new NodeKind("ExportIntroducer");
+  public static final NodeKind ExportDecl = new NodeKind("ExportDecl");
+
   public static final NodeKind InlineImportSpecifier = new NodeKind("InlineImportSpecifier");
   public static final NodeKind InlineImportBody = new NodeKind("InlineImportBody");
 

@@ -87,6 +87,21 @@ public enum StateKind {
   //   (state done)
   DeclNameAndParamsAfterParams,
 
+  // Handles `export <name>`, after the introducer and modifiers.
+  //
+  // export <name> ;
+  //       ^
+  //   1. DeclNameAndParams
+  //   2. ExportNameFinish
+  ExportName,
+
+  // Handles `export <name>` after the name.
+  //
+  // export <name> ;
+  //               ^
+  //   (state done)
+  ExportNameFinish,
+
   // Handles `import`, after the introducer and modifiers.
   //
   // import pkgname [library "libname"] ;

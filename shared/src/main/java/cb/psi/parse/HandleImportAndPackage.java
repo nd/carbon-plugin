@@ -13,9 +13,6 @@ import org.jetbrains.annotations.NotNull;
  * `library`) and `export` checks (RestrictExportToApi, `export` of a package import). Carbon skips
  * the rest of a misplaced declaration; here it's parsed normally. These diagnostics belong in an
  * annotator.
- * <p>
- * Also not ported yet: ExportName and ExportNameFinish (`export Name;`), which need
- * DeclNameAndParams.
  */
 final class HandleImportAndPackage {
 
@@ -126,6 +123,21 @@ final class HandleImportAndPackage {
   static void handleImport(@NotNull Context context) {
     Context.State state = context.popState();
     handleDeclContent(context, state, NodeKind.ImportDecl);
+  }
+
+  static void handleExportName(@NotNull Context context) {
+    Context.State state = context.popState();
+
+    // Carbon: RestrictExportToApi, not ported (see the class comment).
+
+    context.pushState(state, StateKind.ExportNameFinish);
+    // Carbon passes BindingContext::CompileTimeEntityParam, which only matters for parameter lists.
+    context.pushState(StateKind.DeclNameAndParams, state.token());
+  }
+
+  static void handleExportNameFinish(@NotNull Context context) {
+    Context.State state = context.popState();
+    context.addNodeExpectingDeclSemi(state, NodeKind.ExportDecl, CbToken.Export, /*isDefAllowed=*/false);
   }
 
   static void handlePackage(@NotNull Context context) {
