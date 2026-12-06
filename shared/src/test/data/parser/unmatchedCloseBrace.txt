@@ -1,0 +1,11 @@
+FILE
+  PsiErrorElement:Unmatched '}'
+    PsiElement(CloseCurlyBrace)('}')
+  PsiWhiteSpace('\n')
+  CbImportDecl(ImportDecl)
+    CbPsiElement(ImportIntroducer)
+      PsiElement(Import)('import')
+    PsiWhiteSpace(' ')
+    CbPsiElement(IdentifierPackageName)
+      PsiElement(Identifier)('Foo')
+    PsiElement(Semi)(';')

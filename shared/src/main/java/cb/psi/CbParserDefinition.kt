@@ -1,6 +1,7 @@
 package cb.psi
 
 import cb.psi.elements.CbElementFactory
+import cb.psi.parse.NodeKind
 import com.intellij.lang.ASTNode
 import com.intellij.lang.ParserDefinition
 import com.intellij.lang.PsiParser
@@ -23,7 +24,7 @@ class CbParserDefinition : ParserDefinition {
   }
 
   override fun getFileNodeType(): IFileElementType {
-    return CbAstNodeType.FILE
+    return NodeKind.FileNodeType
   }
 
   override fun getCommentTokens(): TokenSet {

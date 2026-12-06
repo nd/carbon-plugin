@@ -1,15 +1,12 @@
 package cb.psi.elements;
 
-import cb.psi.CbAstNodeType;
 import cb.psi.CbFile;
+import cb.psi.parse.NodeKind;
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.FileViewProvider;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.tree.IElementType;
 import org.jetbrains.annotations.NotNull;
-
-import static cb.psi.CbAstNodeTypeId.IMPORT_ID;
-import static cb.psi.CbAstNodeTypeId.PACKAGE_DECLARATION_ID;
 
 public class CbElementFactory {
 
@@ -18,13 +15,10 @@ public class CbElementFactory {
   }
 
   public static PsiElement createElement(@NotNull ASTNode node) {
-    IElementType nodeType = node.getElementType();
-    CbAstNodeType cbNodeType = nodeType instanceof CbAstNodeType ? (CbAstNodeType) nodeType : null;
-    int nodeId = cbNodeType != null ? cbNodeType.getId() : 0;
-    return switch (nodeId) {
-      case PACKAGE_DECLARATION_ID -> new CbPackage(node);
-      case IMPORT_ID -> new CbImport(node);
-      default -> new CbPsiElement(node);
-    };
+    IElementType type = node.getElementType();
+    if (type == NodeKind.PackageDecl) return new CbPackageDecl(node);
+    if (type == NodeKind.LibraryDecl) return new CbLibraryDecl(node);
+    if (type == NodeKind.ImportDecl) return new CbImportDecl(node);
+    return new CbPsiElement(node);
   }
 }

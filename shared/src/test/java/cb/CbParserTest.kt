@@ -29,4 +29,20 @@ class CbParserTest : ParsingTestCase("parser", "carbon", CbParserDefinition()) {
   fun testImport() {
     doTest()
   }
+
+  fun testImportRecovery() {
+    doTest()
+  }
+
+  fun testDeclarations() {
+    doTest()
+  }
+
+  fun testModifierAtEof() {
+    doTest()
+  }
+
+  fun testUnmatchedCloseBrace() {
+    doTest()
+  }
 }

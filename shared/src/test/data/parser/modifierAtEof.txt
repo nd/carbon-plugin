@@ -1,0 +1,6 @@
+FILE
+  CbPsiElement(InvalidParseSubtree)
+    CbPsiElement(PrivateModifier)
+      PsiElement(Private)('private')
+    PsiErrorElement:unrecognized declaration introducer
+      <empty list>
