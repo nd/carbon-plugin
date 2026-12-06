@@ -46,7 +46,13 @@ public final class Parse {
         case Import -> HandleImportAndPackage.handleImport(context);
         case Library -> HandleImportAndPackage.handleLibrary(context);
         case Package -> HandleImportAndPackage.handlePackage(context);
-        case UnportedDecl -> HandleDeclScopeLoop.handleUnportedDecl(context);
+        case DeclNameAndParams -> HandleDeclNameAndParams.handleDeclNameAndParams(context);
+        case DeclNameAndParamsAfterImplicit -> HandleDeclNameAndParams.handleDeclNameAndParamsAfterImplicit(context);
+        case DeclNameAndParamsAfterParams -> HandleDeclNameAndParams.handleDeclNameAndParamsAfterParams(context);
+        case Namespace -> HandleNamespace.handleNamespace(context);
+        case NamespaceFinish -> HandleNamespace.handleNamespaceFinish(context);
+        case PatternListAsImplicit, PatternListAsExplicit -> Unported.handleUnportedPatternList(context);
+        case UnportedDecl -> Unported.handleUnportedDecl(context);
       }
     }
   }

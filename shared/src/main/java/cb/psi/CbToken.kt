@@ -192,6 +192,13 @@ class CbToken(
     @JvmField val CHARS = TokenSet.create(CharLiteral, RawCharLiteral)
     @JvmField val STRING_AND_CHAR_LITERALS = TokenSet.orSet(STRINGS, CHARS)
     @JvmField val COMMENTS = TokenSet.create(Comment)
+
+    @JvmField
+    val WORDS = TokenSet.orSet(
+      IDENTIFIERS,
+      TokenSet.create(*KEYWORDS),
+      TokenSet.create(NumericTypeLiteral),
+    )
   }
 }
 

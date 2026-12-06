@@ -37,6 +37,56 @@ public enum StateKind {
   //   (state done)
   DeclScopeLoopAsRegular,
 
+  // Handles a declaration name and parameters, such as `Foo[T: type](x: T)`.
+  //
+  // name . <...>
+  // ^~~~~~
+  //   1. DeclNameAndParams
+  //
+  // name [ <...> ]
+  // ^~~~
+  //   1. PatternListAsImplicit
+  //   2. DeclNameAndParamsAfterImplicit
+  //
+  // name ( <...> )
+  // ^~~~
+  //   1. PatternListAsExplicit
+  //   2. DeclNameAndParamsAfterParams
+  //
+  // name <...>
+  // ^~~~
+  //   (state done)
+  //
+  //  <???>
+  // ^
+  //   (state done)
+  DeclNameAndParams,
+
+  // Inside a declaration, conditionally starts explicit parameter handling. Only used after implicit
+  // parameters.
+  //
+  // name [ <...> ] ( <...> )
+  //               ^
+  //   1. PatternListAsExplicit
+  //   2. DeclNameAndParamsAfterParams
+  //
+  // name [ <...> ] <???>
+  //               ^
+  //   (state done)
+  DeclNameAndParamsAfterImplicit,
+
+  // Inside a declaration, conditionally starts another qualified name. Only used after regular
+  // parameters.
+  //
+  // name [ <...> ] ( <...> ) .
+  //                          ^
+  //   1. DeclNameAndParams
+  //
+  // name [ <...> ] ( <...> ) <...>
+  //                         ^
+  //   (state done)
+  DeclNameAndParamsAfterParams,
+
   // Handles `import`, after the introducer and modifiers.
   //
   // import pkgname [library "libname"] ;
@@ -57,6 +107,28 @@ public enum StateKind {
   //         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   //   (state done)
   Package,
+
+  // Handles `namespace`.
+  //
+  // namespace <name> ;
+  //          ^
+  //   1. DeclNameAndParams
+  //   2. NamespaceFinish
+  Namespace,
+
+  // Handles `namespace` after the name.
+  //
+  // namespace <name> ;
+  //                  ^
+  //   (state done)
+  NamespaceFinish,
+
+  // Handles a list of parameters, `[...]` (AsImplicit) or `(...)` (AsExplicit).
+  //
+  // Not ported yet, patterns are needed first. Both are handled by Unported.handleUnportedPatternList,
+  // which skips the group.
+  PatternListAsImplicit,
+  PatternListAsExplicit,
 
   // Plugin-only: a declaration whose introducer is recognized but whose handler isn't ported yet.
   // Skips to the likely end of the declaration without an error.

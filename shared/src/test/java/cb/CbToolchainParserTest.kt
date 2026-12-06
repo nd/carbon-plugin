@@ -25,10 +25,11 @@ import java.io.File
  * Both trees are reduced to node kinds only (no tokens, no `has_error`) and normalized, see
  * [normalizeExpected] and [normalizeActual]. Then every source must produce exactly the same tree,
  * except for the sources in [KNOWN_DIFFERENCES], where the plugin deliberately differs from Carbon.
- * Those must only produce the same top-level nodes, and must still differ inside them: an entry
- * which no longer differs fails the test, so the list can't go stale.
+ * Those must still produce the same top-level nodes, unless the difference is in the top-level nodes
+ * themselves. And they must still differ: an entry which no longer differs fails the test, so the
+ * list can't go stale.
  *
- * `UnportedDecl` (a declaration not ported yet) matches any top-level node.
+ * A node for unported syntax (`UnportedDecl`, `UnportedParamList`) matches any node at its position.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
  * side, so a failure shows as a single diff.
@@ -42,10 +43,17 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   fun testPackagesImport() = checkDirectory("packages/import")
   fun testPackagesLibrary() = checkDirectory("packages/library")
   fun testPackagesPackage() = checkDirectory("packages/package")
+  fun testNamespace() = checkDirectory("namespace")
 
   private class Node(val kind: String, val children: List<Node>)
 
   private class Source(val name: String, val text: String)
+
+  /**
+   * A deliberate difference from Carbon's tree. If [topLevelMatches], the top-level nodes are still
+   * compared; otherwise only the [reason] is rendered on both sides.
+   */
+  private class KnownDifference(val reason: String, val topLevelMatches: Boolean)
 
   /** @param relativePath a directory relative to [TESTDATA_DIR]. */
   private fun checkDirectory(relativePath: String) {
@@ -65,8 +73,12 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
         val actualTree = normalizeActual(parseActual(source))
         val key = "$relativePath/${file.name}" + (if (source.name != file.name) " / ${source.name}" else "")
         val knownDifference = KNOWN_DIFFERENCES[key]
-        val header = "=== $key" + (if (knownDifference != null) " (known difference: $knownDifference)" else "") + "\n"
-        val (e, a) = renderPair(expectedTree, actualTree, topLevelOnly = knownDifference != null)
+        val header = "=== $key" + (if (knownDifference != null) " (known difference: ${knownDifference.reason})" else "") + "\n"
+        val (e, a) = when {
+          knownDifference == null -> renderPair(expectedTree, actualTree, topLevelOnly = false)
+          knownDifference.topLevelMatches -> renderPair(expectedTree, actualTree, topLevelOnly = true)
+          else -> "" to ""
+        }
         expected.append(header).append(e)
         actual.append(header).append(a)
         if (knownDifference != null) {
@@ -193,24 +205,39 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   // ---- Rendering ----
 
   /**
-   * Renders both trees. Where the plugin has an `UnportedDecl`, the expected top-level node is
-   * rendered as `UnportedDecl` too, so it doesn't show as a difference.
+   * Renders both trees, walking them side by side. Where the plugin has a node for unported syntax
+   * (`UnportedDecl`, `UnportedParamList`), the expected node at the same position is rendered with
+   * the same name and without children, so it doesn't show as a difference.
    */
   private fun renderPair(expected: List<Node>, actual: List<Node>, topLevelOnly: Boolean): Pair<String, String> {
     val e = StringBuilder()
     val a = StringBuilder()
+    renderAligned(expected, actual, 0, topLevelOnly, e, a)
+    return e.toString() to a.toString()
+  }
+
+  private fun renderAligned(expected: List<Node>, actual: List<Node>, depth: Int, topLevelOnly: Boolean,
+                            e: StringBuilder, a: StringBuilder) {
+    val indent = "  ".repeat(depth)
     for (i in 0 until maxOf(expected.size, actual.size)) {
       val exp = expected.getOrNull(i)
       val act = actual.getOrNull(i)
-      if (act?.kind == NodeKind.UnportedDecl.debugName && exp != null) {
-        e.append("UnportedDecl\n")
-        a.append("UnportedDecl\n")
-        continue
+      when {
+        exp != null && act != null && act.kind in UNPORTED -> {
+          e.append(indent).append(act.kind).append('\n')
+          a.append(indent).append(act.kind).append('\n')
+        }
+        exp != null && act != null && exp.kind == act.kind -> {
+          e.append(indent).append(exp.kind).append('\n')
+          a.append(indent).append(act.kind).append('\n')
+          if (!topLevelOnly) renderAligned(exp.children, act.children, depth + 1, false, e, a)
+        }
+        else -> {
+          exp?.let { render(it, depth, topLevelOnly, e) }
+          act?.let { render(it, depth, topLevelOnly, a) }
+        }
       }
-      exp?.let { render(it, 0, topLevelOnly, e) }
-      act?.let { render(it, 0, topLevelOnly, a) }
     }
-    return e.toString() to a.toString()
   }
 
   private fun render(node: Node, depth: Int, topLevelOnly: Boolean, out: StringBuilder) {
@@ -224,8 +251,13 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     private const val CARBON_LANG_DIR = "../../carbon-lang" // expect carbon-lang near the carbon-plugin
     private const val TESTDATA_DIR = "toolchain/parse/testdata"
 
-    private const val PLACEMENT_NOT_PORTED =
-      "placement check not ported, the misplaced declaration is parsed in full instead of skipped"
+    private val PLACEMENT_NOT_PORTED = KnownDifference(
+      "placement check not ported, the misplaced declaration is parsed in full instead of skipped",
+      topLevelMatches = true)
+
+    private val NO_SKIP_INTO_NEXT_LINE = KnownDifference(
+      "IDE recovery doesn't skip into a next line which starts a new declaration (Context.skipPastLikelyEnd)",
+      topLevelMatches = false)
 
     /**
      * Sources where the plugin's tree deliberately differs from Carbon's, with the reason. Keys are
@@ -242,10 +274,12 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       "packages/package/fail_after_import.carbon" to PLACEMENT_NOT_PORTED,
       "packages/package/fail_after_package.carbon" to PLACEMENT_NOT_PORTED,
       "packages/package/fail_semi_before.carbon" to PLACEMENT_NOT_PORTED,
+      "namespace/fail_modifiers.carbon" to NO_SKIP_INTO_NEXT_LINE,
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
+    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedParamList.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }
 }

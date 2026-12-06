@@ -91,6 +91,11 @@ public final class Context {
     myStateStack.add(new State(kind, false, position(), null));
   }
 
+  /** Pushes a new state with the given token. Carbon: PushState(kind, token). */
+  public void pushState(@NotNull StateKind kind, int token) {
+    myStateStack.add(new State(kind, false, token, null));
+  }
+
   /** Pushes a state which was previously popped, e.g. to retain its token and error flag. */
   public void pushState(@NotNull State state) {
     myStateStack.add(state);
@@ -107,6 +112,11 @@ public final class Context {
 
   public void popAndDiscardState() {
     popState();
+  }
+
+  /** Propagates an error up the state stack, to the parent state. Carbon: ReturnErrorOnState. */
+  public void returnErrorOnState() {
+    myStateStack.set(myStateStack.size() - 1, myStateStack.getLast().withError());
   }
 
   // ---- Nodes ----
@@ -138,6 +148,11 @@ public final class Context {
     consume();
     error.error(message);
     m.done(kind);
+  }
+
+  /** Adds an empty InvalidParse node at the current position. Carbon: AddInvalidParse. */
+  public void addInvalidParse() {
+    addEmptyNode(NodeKind.InvalidParse);
   }
 
   /** Finishes the node whose subtree started at {@code state.subtreeStart()}. Carbon: AddNode(kind, ...). */
@@ -201,6 +216,22 @@ public final class Context {
     return myBuilder.eof();
   }
 
+  /** The kind of the token at a raw token index, e.g. {@code state.token()}. Carbon: tokens().GetKind(token). */
+  public @Nullable IElementType tokenKind(int rawTokenIndex) {
+    return myBuilder.rawLookup(rawTokenIndex - myBuilder.rawTokenIndex());
+  }
+
+  /**
+   * How a token kind is written in a diagnostic: its fixed spelling, as Carbon prints a
+   * Lex::TokenKind argument.
+   */
+  public static @NotNull String spelling(@Nullable IElementType kind) {
+    if (kind instanceof CbToken token && token.getSpelling() != null) {
+      return token.getSpelling();
+    }
+    return String.valueOf(kind);
+  }
+
   /** Consumes the current token. */
   public void consume() {
     myBuilder.advanceLexer();
@@ -252,6 +283,59 @@ public final class Context {
     }
     libraryStart.done(NodeKind.LibrarySpecifier);
     return hasName;
+  }
+
+  // ---- Declaration endings ----
+
+  /**
+   * Adds a node for a declaration's semicolon. Includes error recovery when the token is not a
+   * semicolon, using {@code declKind} and {@code isDefAllowed} to inform diagnostics. Carbon:
+   * AddNodeExpectingDeclSemi.
+   */
+  public void addNodeExpectingDeclSemi(@NotNull State state, @NotNull NodeKind nodeKind,
+                                       @NotNull IElementType declKind, boolean isDefAllowed) {
+    if (!state.hasError() && consumeIf(CbToken.Semi)) {
+      addNode(state, nodeKind);
+      return;
+    }
+    recoverFromMissingDeclSemi(state, nodeKind, declKind, isDefAllowed);
+  }
+
+  /** Carbon: RecoverFromMissingDeclSemi. */
+  public void recoverFromMissingDeclSemi(@NotNull State state, @NotNull NodeKind nodeKind,
+                                         @NotNull IElementType declKind, boolean isDefAllowed) {
+    // TODO (Carbon): This could better handle things like:
+    //   base: { }
+    //   var n: i32;
+    //       ^ Ends up at `n`, instead of `var`.
+    if (!state.hasError()) {
+      if (isDefAllowed) {
+        diagnoseExpectedDeclSemiOrDefinition(declKind);
+      }
+      else {
+        diagnoseExpectedDeclSemi(declKind);
+      }
+    }
+    recoverFromDeclError(state, nodeKind, /*skipPastLikelyEnd=*/true);
+  }
+
+  /** Finishes a declaration with an error, optionally skipping to its likely end. Carbon: RecoverFromDeclError. */
+  public void recoverFromDeclError(@NotNull State state, @NotNull NodeKind nodeKind, boolean skipPastLikelyEnd) {
+    if (skipPastLikelyEnd) {
+      skipPastLikelyEnd(state.token());
+    }
+    addNode(state, nodeKind);
+  }
+
+  /** Carbon: DiagnoseExpectedDeclSemi. */
+  public void diagnoseExpectedDeclSemi(@Nullable IElementType expectedKind) {
+    errorAfterPreviousToken("`" + spelling(expectedKind) + "` declarations must end with a `;`");
+  }
+
+  /** Carbon: DiagnoseExpectedDeclSemiOrDefinition. */
+  public void diagnoseExpectedDeclSemiOrDefinition(@Nullable IElementType expectedKind) {
+    errorAfterPreviousToken("`" + spelling(expectedKind) +
+                            "` declarations must either end with a `;` or have a `{ ... }` block for a definition");
   }
 
   // ---- Recovery ----

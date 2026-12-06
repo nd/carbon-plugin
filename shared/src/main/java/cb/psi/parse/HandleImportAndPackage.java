@@ -3,7 +3,6 @@ package cb.psi.parse;
 import cb.psi.CbToken;
 import com.intellij.lang.PsiBuilder;
 import com.intellij.psi.tree.IElementType;
-import com.intellij.psi.tree.TokenSet;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -22,10 +21,6 @@ final class HandleImportAndPackage {
 
   private HandleImportAndPackage() {
   }
-
-  // Carbon: Lex::TokenKind::is_word().
-  private static final TokenSet WORDS = TokenSet.orSet(
-    CbToken.IDENTIFIERS, TokenSet.create(CbToken.KEYWORDS), TokenSet.create(CbToken.NumericTypeLiteral));
 
   // Carbon: OnParseError.
   private static void onParseError(@NotNull Context context, @NotNull Context.State state, @NotNull NodeKind declaration) {
@@ -60,7 +55,7 @@ final class HandleImportAndPackage {
         // IDE-specific: the word must be on the declaration's line (or a continuation line). A word
         // starting the next line is more likely the next declaration's introducer.
         IElementType next = context.positionKind(1);
-        boolean recoverAsRaw = WORDS.contains(kind) && (next == CbToken.Semi || next == CbToken.Library) &&
+        boolean recoverAsRaw = CbToken.WORDS.contains(kind) && (next == CbToken.Semi || next == CbToken.Library) &&
                                context.positionContinues(state.token());
         String message = (declKind == NodeKind.PackageDecl
                           ? "expected identifier after `package`"
@@ -123,16 +118,9 @@ final class HandleImportAndPackage {
       context.addNode(state, declKind);
     }
     else {
-      // Carbon: DiagnoseExpectedDeclSemi.
-      context.errorAfterPreviousToken("`" + introducerSpelling(declKind) + "` declarations must end with a `;`");
+      context.diagnoseExpectedDeclSemi(context.tokenKind(state.token()));
       onParseError(context, state, declKind);
     }
-  }
-
-  private static @NotNull String introducerSpelling(@NotNull NodeKind declKind) {
-    if (declKind == NodeKind.PackageDecl) return "package";
-    if (declKind == NodeKind.LibraryDecl) return "library";
-    return "import";
   }
 
   static void handleImport(@NotNull Context context) {

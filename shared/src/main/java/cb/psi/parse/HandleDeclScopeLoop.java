@@ -73,6 +73,9 @@ final class HandleDeclScopeLoop {
     if (token == CbToken.Import) {
       return packaging(NodeKind.ImportIntroducer, StateKind.Import);
     }
+    if (token == CbToken.Namespace) {
+      return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.NamespaceStart, StateKind.Namespace);
+    }
     if (token == CbToken.Adapt ||
         token == CbToken.Alias ||
         token == CbToken.Base ||
@@ -85,7 +88,6 @@ final class HandleDeclScopeLoop {
         token == CbToken.Impl ||
         token == CbToken.Interface ||
         token == CbToken.MatchFirst ||
-        token == CbToken.Namespace ||
         token == CbToken.Observe ||
         token == CbToken.Require ||
         token == CbToken.Let ||
@@ -229,12 +231,5 @@ final class HandleDeclScopeLoop {
 
   static void handleDeclScopeLoopAsRegular(@NotNull Context context) {
     handleDeclScopeLoop(context, StateKind.DeclAsRegular);
-  }
-
-  // Plugin-only: skips a declaration whose handler isn't ported yet.
-  static void handleUnportedDecl(@NotNull Context context) {
-    Context.State state = context.popState();
-    context.skipPastLikelyEnd(state.token());
-    context.addNode(state, NodeKind.UnportedDecl);
   }
 }

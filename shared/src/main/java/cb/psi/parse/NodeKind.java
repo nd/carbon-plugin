@@ -45,8 +45,29 @@ public final class NodeKind extends IElementType {
    */
   public static final NodeKind UnportedDecl = new NodeKind("UnportedDecl");
 
+  /**
+   * A parameter list, `[...]` or `(...)`, which is skipped as a group because patterns aren't ported
+   * yet. Stands for Carbon's ImplicitParamList or ExplicitParamList. Removed once patterns are ported.
+   */
+  public static final NodeKind UnportedParamList = new NodeKind("UnportedParamList");
+
   // ---- Declarations ----
   public static final NodeKind EmptyDecl = new NodeKind("EmptyDecl");
+
+  // ---- Declaration names ----
+
+  /** A name which can't be followed by parameters, e.g. `A` in `A.B`, or a name in `namespace A;`. */
+  public static final NodeKind IdentifierNameNotBeforeSignature = new NodeKind("IdentifierNameNotBeforeSignature");
+  /** A name followed by parameters or a return type, e.g. `F` in `fn F()`. */
+  public static final NodeKind IdentifierNameMaybeBeforeSignature = new NodeKind("IdentifierNameMaybeBeforeSignature");
+  /** A name qualifier with parameters, `A(T:! type).`: the name, its parameters and the `.`. */
+  public static final NodeKind IdentifierNameQualifierWithParams = new NodeKind("IdentifierNameQualifierWithParams");
+  /** A name qualifier without parameters, `A.`: the name and the `.`. */
+  public static final NodeKind IdentifierNameQualifierWithoutParams = new NodeKind("IdentifierNameQualifierWithoutParams");
+
+  // ---- Namespace ----
+  public static final NodeKind NamespaceStart = new NodeKind("NamespaceStart");
+  public static final NodeKind Namespace = new NodeKind("Namespace");
 
   // ---- Packaging ----
   public static final NodeKind IdentifierPackageName = new NodeKind("IdentifierPackageName");
