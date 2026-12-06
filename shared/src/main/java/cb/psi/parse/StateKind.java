@@ -87,6 +87,38 @@ public enum StateKind {
   //   (state done)
   DeclNameAndParamsAfterParams,
 
+  // Handles `alias` after the introducer.
+  //
+  // alias <name> = <expr> ;
+  //      ^
+  //   1. DeclNameAndParams
+  //   2. AliasAfterName
+  Alias,
+
+  // Handles `alias` after the name.
+  //
+  // alias <name> = <expr> ;
+  //              ^
+  //   1. Expr
+  //   2. AliasFinish
+  //
+  // alias <name> <???> ;
+  //              ^~~~~~~
+  //   (state done)
+  AliasAfterName,
+
+  // Handles `alias` at the end.
+  //
+  // alias <name> = <expr> ;
+  //                       ^
+  //   (state done)
+  AliasFinish,
+
+  // Handles processing of an expression.
+  //
+  // Not ported yet: handled by Unported.handleUnportedExpr, which skips the expression.
+  Expr,
+
   // Handles `export <name>`, after the introducer and modifiers.
   //
   // export <name> ;

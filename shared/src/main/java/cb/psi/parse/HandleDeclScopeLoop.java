@@ -73,6 +73,9 @@ final class HandleDeclScopeLoop {
     if (token == CbToken.Import) {
       return packaging(NodeKind.ImportIntroducer, StateKind.Import);
     }
+    if (token == CbToken.Alias) {
+      return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.AliasIntroducer, StateKind.Alias);
+    }
     if (token == CbToken.Export) {
       return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.ExportIntroducer, StateKind.ExportName);
     }
@@ -80,7 +83,6 @@ final class HandleDeclScopeLoop {
       return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.NamespaceStart, StateKind.Namespace);
     }
     if (token == CbToken.Adapt ||
-        token == CbToken.Alias ||
         token == CbToken.Base ||
         token == CbToken.Choice ||
         token == CbToken.Class ||
@@ -99,6 +101,18 @@ final class HandleDeclScopeLoop {
       return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, null, StateKind.UnportedDecl);
     }
     return UNRECOGNIZED;
+  }
+
+  /**
+   * Plugin-only: whether the token can only start a declaration: an introducer or a modifier. Used
+   * by unported handlers to avoid skipping into the next declaration. {@code package} is excluded, as
+   * {@code package.Name} is an expression.
+   */
+  static boolean startsDeclaration(@Nullable IElementType token) {
+    if (token == CbToken.Package) {
+      return false;
+    }
+    return declIntroducer(token) != UNRECOGNIZED || NodeKind.isTokenModifier(token) || token == CbToken.Extern;
   }
 
   private static @NotNull DeclIntroducerInfo packaging(@NotNull NodeKind nodeKind, @NotNull StateKind stateKind) {

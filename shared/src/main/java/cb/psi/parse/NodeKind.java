@@ -51,6 +51,12 @@ public final class NodeKind extends IElementType {
    */
   public static final NodeKind UnportedParamList = new NodeKind("UnportedParamList");
 
+  /**
+   * An expression which is skipped because expressions aren't ported yet. Stands for any Carbon
+   * expression subtree. Removed once expressions are ported.
+   */
+  public static final NodeKind UnportedExpr = new NodeKind("UnportedExpr");
+
   // ---- Declarations ----
   public static final NodeKind EmptyDecl = new NodeKind("EmptyDecl");
 
@@ -64,6 +70,11 @@ public final class NodeKind extends IElementType {
   public static final NodeKind IdentifierNameQualifierWithParams = new NodeKind("IdentifierNameQualifierWithParams");
   /** A name qualifier without parameters, `A.`: the name and the `.`. */
   public static final NodeKind IdentifierNameQualifierWithoutParams = new NodeKind("IdentifierNameQualifierWithoutParams");
+
+  // ---- Alias ----
+  public static final NodeKind AliasIntroducer = new NodeKind("AliasIntroducer");
+  public static final NodeKind AliasInitializer = new NodeKind("AliasInitializer");
+  public static final NodeKind Alias = new NodeKind("Alias");
 
   // ---- Namespace ----
   public static final NodeKind NamespaceStart = new NodeKind("NamespaceStart");

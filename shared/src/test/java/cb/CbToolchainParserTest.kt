@@ -29,7 +29,8 @@ import java.io.File
  * themselves. And they must still differ: an entry which no longer differs fails the test, so the
  * list can't go stale.
  *
- * A node for unported syntax (`UnportedDecl`, `UnportedParamList`) matches any node at its position.
+ * A node for unported syntax (`UnportedDecl`, `UnportedParamList`, `UnportedExpr`) matches any node at
+ * its position.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
  * side, so a failure shows as a single diff.
@@ -44,6 +45,7 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   fun testPackagesLibrary() = checkDirectory("packages/library")
   fun testPackagesPackage() = checkDirectory("packages/package")
   fun testNamespace() = checkDirectory("namespace")
+  fun testAlias() = checkDirectory("alias")
 
   private class Node(val kind: String, val children: List<Node>)
 
@@ -279,7 +281,7 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
-    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedParamList.debugName)
+    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedParamList.debugName, NodeKind.UnportedExpr.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }
 }

@@ -48,6 +48,10 @@ public final class Parse {
         case Import -> HandleImportAndPackage.handleImport(context);
         case Library -> HandleImportAndPackage.handleLibrary(context);
         case Package -> HandleImportAndPackage.handlePackage(context);
+        case Alias -> HandleAlias.handleAlias(context);
+        case AliasAfterName -> HandleAlias.handleAliasAfterName(context);
+        case AliasFinish -> HandleAlias.handleAliasFinish(context);
+        case Expr -> Unported.handleUnportedExpr(context);
         case DeclNameAndParams -> HandleDeclNameAndParams.handleDeclNameAndParams(context);
         case DeclNameAndParamsAfterImplicit -> HandleDeclNameAndParams.handleDeclNameAndParamsAfterImplicit(context);
         case DeclNameAndParamsAfterParams -> HandleDeclNameAndParams.handleDeclNameAndParamsAfterParams(context);
