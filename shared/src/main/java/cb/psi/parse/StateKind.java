@@ -9,8 +9,11 @@ package cb.psi.parse;
  */
 public enum StateKind {
 
-  // Handles a single declaration in a regular (non-class, non-interface) scope: modifiers, then the
-  // introducer which selects the next state.
+  // Handles a single declaration in a scope: modifiers, then the introducer which selects the next
+  // state. The variants differ in which introducers are recognized: in an interface, `let` declares
+  // an associated constant and `var` isn't allowed.
+  //
+  // (DeclAsClass and DeclAsInterface share this comment, as in Carbon.)
   //
   // abstract base class ...
   // ^~~~~~~~~~~~~~~~~~~
@@ -23,19 +26,60 @@ public enum StateKind {
   // <???> ;
   // ^~~~~~~
   //   (state done)
+  DeclAsClass,
+  DeclAsInterface,
   DeclAsRegular,
 
-  // Handles the loop over declarations in a regular scope, ending at `}` or at the end of file.
+  // Handles the loop over declarations in a scope, ending at `}` or at the end of file.
   //
   // <decl> <decl> ... }
   // ^
-  //   1. DeclAsRegular
-  //   2. DeclScopeLoopAsRegular
+  //   1. DeclAs(Class|Interface|Regular)
+  //   2. DeclScopeLoopAs(Class|Interface|Regular)
   //
   // }
   // ^
   //   (state done)
+  DeclScopeLoopAsClass,
+  DeclScopeLoopAsInterface,
   DeclScopeLoopAsRegular,
+
+  // Handles processing of a type after its introducer.
+  //
+  // class/interface/constraint <...>
+  //                           ^
+  //   1. DeclNameAndParams
+  //   2. DeclOrDefinitionAs(Class|Interface|NamedConstraint)
+  TypeAfterIntroducerAsClass,
+  TypeAfterIntroducerAsInterface,
+  TypeAfterIntroducerAsNamedConstraint,
+
+  // Handles processing of a type after its optional parameters.
+  //
+  // class/impl/interface/constraint name ( <...> ) {
+  //                                                ^
+  //   1. DeclScopeLoopAs(Class|Interface|Regular)
+  //   2. DeclDefinitionFinishAs(Class|Impl|Interface|NamedConstraint)
+  //
+  // class/impl/interface/constraint name ( <...> ) ;
+  //                                                ^
+  // class/impl/interface/constraint name ( <...> ) <???>
+  //                                                ^
+  //   (state done)
+  //
+  // Not ported yet: the Impl variant (`impl` needs expressions).
+  DeclOrDefinitionAsClass,
+  DeclOrDefinitionAsInterface,
+  DeclOrDefinitionAsNamedConstraint,
+
+  // Handles parsing after the declaration scope of a type.
+  //
+  // class/impl/interface/constraint <...> { <...> }
+  //                                               ^
+  //   (state done)
+  DeclDefinitionFinishAsClass,
+  DeclDefinitionFinishAsInterface,
+  DeclDefinitionFinishAsNamedConstraint,
 
   // Handles a declaration name and parameters, such as `Foo[T: type](x: T)`.
   //

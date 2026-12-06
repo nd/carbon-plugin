@@ -76,6 +76,22 @@ public final class NodeKind extends IElementType {
   public static final NodeKind AliasInitializer = new NodeKind("AliasInitializer");
   public static final NodeKind Alias = new NodeKind("Alias");
 
+  // ---- Types: class, interface, constraint ----
+  public static final NodeKind ClassIntroducer = new NodeKind("ClassIntroducer");
+  public static final NodeKind ClassDefinitionStart = new NodeKind("ClassDefinitionStart");
+  public static final NodeKind ClassDefinition = new NodeKind("ClassDefinition");
+  public static final NodeKind ClassDecl = new NodeKind("ClassDecl");
+
+  public static final NodeKind InterfaceIntroducer = new NodeKind("InterfaceIntroducer");
+  public static final NodeKind InterfaceDefinitionStart = new NodeKind("InterfaceDefinitionStart");
+  public static final NodeKind InterfaceDefinition = new NodeKind("InterfaceDefinition");
+  public static final NodeKind InterfaceDecl = new NodeKind("InterfaceDecl");
+
+  public static final NodeKind NamedConstraintIntroducer = new NodeKind("NamedConstraintIntroducer");
+  public static final NodeKind NamedConstraintDefinitionStart = new NodeKind("NamedConstraintDefinitionStart");
+  public static final NodeKind NamedConstraintDefinition = new NodeKind("NamedConstraintDefinition");
+  public static final NodeKind NamedConstraintDecl = new NodeKind("NamedConstraintDecl");
+
   // ---- Namespace ----
   public static final NodeKind NamespaceStart = new NodeKind("NamespaceStart");
   public static final NodeKind Namespace = new NodeKind("Namespace");

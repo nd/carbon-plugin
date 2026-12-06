@@ -46,6 +46,9 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   fun testPackagesPackage() = checkDirectory("packages/package")
   fun testNamespace() = checkDirectory("namespace")
   fun testAlias() = checkDirectory("alias")
+  fun testClass() = checkDirectory("class")
+  fun testInterface() = checkDirectory("generics/interface")
+  fun testNamedConstraint() = checkDirectory("generics/named_constraint")
 
   private class Node(val kind: String, val children: List<Node>)
 
@@ -253,30 +256,39 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     private const val CARBON_LANG_DIR = "../../carbon-lang" // expect carbon-lang near the carbon-plugin
     private const val TESTDATA_DIR = "toolchain/parse/testdata"
 
-    private val PLACEMENT_NOT_PORTED = KnownDifference(
-      "placement check not ported, the misplaced declaration is parsed in full instead of skipped",
-      topLevelMatches = true)
+    private const val PLACEMENT_NOT_PORTED =
+      "placement check not ported, the misplaced declaration is parsed in full instead of skipped"
 
-    private val NO_SKIP_INTO_NEXT_LINE = KnownDifference(
-      "IDE recovery doesn't skip into a next line which starts a new declaration (Context.skipPastLikelyEnd)",
-      topLevelMatches = false)
+    private const val NO_SKIP_INTO_NEXT_LINE =
+      "IDE recovery doesn't skip into a next line which starts a new declaration (Context.skipPastLikelyEnd)"
+
+    /** The difference is inside a top-level node. */
+    private fun inside(reason: String) = KnownDifference(reason, topLevelMatches = true)
+
+    /** The difference is in the top-level nodes themselves. */
+    private fun atTopLevel(reason: String) = KnownDifference(reason, topLevelMatches = false)
 
     /**
      * Sources where the plugin's tree deliberately differs from Carbon's, with the reason. Keys are
      * `<path relative to TESTDATA_DIR>[ / <source name>]`, as in the `===` headers of a failure.
      */
     private val KNOWN_DIFFERENCES = mapOf(
-      "packages/export.carbon / fail_before_import.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/import/export.carbon / fail_order.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/import/fail_after_decl.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/import/fail_after_decl_repeated.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/library/fail_semi_before.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/library/fail_too_late.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/package/fail_after_decl.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/package/fail_after_import.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/package/fail_after_package.carbon" to PLACEMENT_NOT_PORTED,
-      "packages/package/fail_semi_before.carbon" to PLACEMENT_NOT_PORTED,
-      "namespace/fail_modifiers.carbon" to NO_SKIP_INTO_NEXT_LINE,
+      "packages/export.carbon / fail_before_import.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/import/export.carbon / fail_order.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/import/fail_after_decl.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/import/fail_after_decl_repeated.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/library/fail_semi_before.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/library/fail_too_late.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/package/fail_after_decl.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/package/fail_after_import.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/package/fail_after_package.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/package/fail_semi_before.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "namespace/fail_modifiers.carbon" to atTopLevel(NO_SKIP_INTO_NEXT_LINE),
+      "packages/import/fail_in_nested_scope.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/library/fail_in_nested_scope.carbon" to inside(PLACEMENT_NOT_PORTED),
+      "packages/package/fail_in_nested_scope.carbon" to inside(PLACEMENT_NOT_PORTED),
+      // Carbon's test says "We should resume parsing here after the previous error": the IDE does.
+      "class/fail_base.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")

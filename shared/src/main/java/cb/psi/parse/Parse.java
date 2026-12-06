@@ -41,8 +41,21 @@ public final class Parse {
   private static void runStateLoop(@NotNull Context context) {
     while (!context.isStateStackEmpty()) {
       switch (context.topState().kind()) {
+        case DeclAsClass -> HandleDeclScopeLoop.handleDeclAsClass(context);
+        case DeclAsInterface -> HandleDeclScopeLoop.handleDeclAsInterface(context);
         case DeclAsRegular -> HandleDeclScopeLoop.handleDeclAsRegular(context);
+        case DeclScopeLoopAsClass -> HandleDeclScopeLoop.handleDeclScopeLoopAsClass(context);
+        case DeclScopeLoopAsInterface -> HandleDeclScopeLoop.handleDeclScopeLoopAsInterface(context);
         case DeclScopeLoopAsRegular -> HandleDeclScopeLoop.handleDeclScopeLoopAsRegular(context);
+        case TypeAfterIntroducerAsClass -> HandleType.handleTypeAfterIntroducerAsClass(context);
+        case TypeAfterIntroducerAsInterface -> HandleType.handleTypeAfterIntroducerAsInterface(context);
+        case TypeAfterIntroducerAsNamedConstraint -> HandleType.handleTypeAfterIntroducerAsNamedConstraint(context);
+        case DeclOrDefinitionAsClass -> HandleDeclDefinition.handleDeclOrDefinitionAsClass(context);
+        case DeclOrDefinitionAsInterface -> HandleDeclDefinition.handleDeclOrDefinitionAsInterface(context);
+        case DeclOrDefinitionAsNamedConstraint -> HandleDeclDefinition.handleDeclOrDefinitionAsNamedConstraint(context);
+        case DeclDefinitionFinishAsClass -> HandleDeclDefinition.handleDeclDefinitionFinishAsClass(context);
+        case DeclDefinitionFinishAsInterface -> HandleDeclDefinition.handleDeclDefinitionFinishAsInterface(context);
+        case DeclDefinitionFinishAsNamedConstraint -> HandleDeclDefinition.handleDeclDefinitionFinishAsNamedConstraint(context);
         case ExportName -> HandleImportAndPackage.handleExportName(context);
         case ExportNameFinish -> HandleImportAndPackage.handleExportNameFinish(context);
         case Import -> HandleImportAndPackage.handleImport(context);

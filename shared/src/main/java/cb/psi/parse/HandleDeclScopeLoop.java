@@ -45,6 +45,13 @@ final class HandleDeclScopeLoop {
     context.pushState(state, nextStateKind);
   }
 
+  // Carbon: DeclContextKind. Selects the column of the introducer table.
+  enum DeclContextKind {
+    RegularContext,
+    ClassContext,
+    InterfaceContext,
+  }
+
   // Carbon: DeclIntroducerKind.
   private enum DeclIntroducerKind {
     Unrecognized,
@@ -61,9 +68,9 @@ final class HandleDeclScopeLoop {
   private static final DeclIntroducerInfo UNRECOGNIZED =
     new DeclIntroducerInfo(DeclIntroducerKind.Unrecognized, null, null);
 
-  // Carbon: the DeclIntroducers table, for RegularContext. Introducers whose handlers aren't ported
-  // yet go to UnportedDecl.
-  private static @NotNull DeclIntroducerInfo declIntroducer(@Nullable IElementType token) {
+  // Carbon: the DeclIntroducers table. Introducers whose handlers aren't ported yet go to
+  // UnportedDecl.
+  private static @NotNull DeclIntroducerInfo declIntroducer(@Nullable IElementType token, @NotNull DeclContextKind contextKind) {
     if (token == CbToken.Package) {
       return packaging(NodeKind.PackageIntroducer, StateKind.Package);
     }
@@ -74,33 +81,54 @@ final class HandleDeclScopeLoop {
       return packaging(NodeKind.ImportIntroducer, StateKind.Import);
     }
     if (token == CbToken.Alias) {
-      return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.AliasIntroducer, StateKind.Alias);
+      return nonPackaging(NodeKind.AliasIntroducer, StateKind.Alias);
+    }
+    if (token == CbToken.Class) {
+      return nonPackaging(NodeKind.ClassIntroducer, StateKind.TypeAfterIntroducerAsClass);
+    }
+    if (token == CbToken.Constraint) {
+      return nonPackaging(NodeKind.NamedConstraintIntroducer, StateKind.TypeAfterIntroducerAsNamedConstraint);
+    }
+    if (token == CbToken.Interface) {
+      return nonPackaging(NodeKind.InterfaceIntroducer, StateKind.TypeAfterIntroducerAsInterface);
+    }
+    if (token == CbToken.Let) {
+      // Carbon: LetIntroducer -> Let, but AssociatedConstantIntroducer -> AssociatedConstant in an
+      // interface. Both unported.
+      return UNPORTED;
+    }
+    if (token == CbToken.Var) {
+      // Carbon: VariableIntroducer -> VarAsRegular, except in an interface, where `var` isn't an
+      // introducer. Unported.
+      return contextKind == DeclContextKind.InterfaceContext ? UNRECOGNIZED : UNPORTED;
     }
     if (token == CbToken.Export) {
-      return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.ExportIntroducer, StateKind.ExportName);
+      return nonPackaging(NodeKind.ExportIntroducer, StateKind.ExportName);
     }
     if (token == CbToken.Namespace) {
-      return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, NodeKind.NamespaceStart, StateKind.Namespace);
+      return nonPackaging(NodeKind.NamespaceStart, StateKind.Namespace);
     }
     if (token == CbToken.Adapt ||
         token == CbToken.Base ||
         token == CbToken.Choice ||
-        token == CbToken.Class ||
-        token == CbToken.Constraint ||
         token == CbToken.Friend ||
         token == CbToken.Fn ||
         token == CbToken.Impl ||
-        token == CbToken.Interface ||
         token == CbToken.MatchFirst ||
         token == CbToken.Observe ||
         token == CbToken.Require ||
-        token == CbToken.Let ||
-        token == CbToken.Var ||
         token == CbToken.Where ||
         token == CbToken.Inline) {
-      return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, null, StateKind.UnportedDecl);
+      return UNPORTED;
     }
     return UNRECOGNIZED;
+  }
+
+  private static final DeclIntroducerInfo UNPORTED =
+    new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, null, StateKind.UnportedDecl);
+
+  private static @NotNull DeclIntroducerInfo nonPackaging(@NotNull NodeKind nodeKind, @NotNull StateKind stateKind) {
+    return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, nodeKind, stateKind);
   }
 
   /**
@@ -112,7 +140,7 @@ final class HandleDeclScopeLoop {
     if (token == CbToken.Package) {
       return false;
     }
-    return declIntroducer(token) != UNRECOGNIZED || NodeKind.isTokenModifier(token) || token == CbToken.Extern;
+    return declIntroducer(token, DeclContextKind.RegularContext) != UNRECOGNIZED || NodeKind.isTokenModifier(token) || token == CbToken.Extern;
   }
 
   private static @NotNull DeclIntroducerInfo packaging(@NotNull NodeKind nodeKind, @NotNull StateKind stateKind) {
@@ -123,8 +151,9 @@ final class HandleDeclScopeLoop {
   //
   // Not ported: tracking of the packaging state (whether `package` and `import` are allowed here).
   // That only produces diagnostics, which the IDE reports from an annotator instead.
-  private static boolean tryHandleAsDecl(@NotNull Context context, @NotNull Context.State state, boolean sawModifier) {
-    DeclIntroducerInfo info = declIntroducer(context.positionKind());
+  private static boolean tryHandleAsDecl(@NotNull Context context, @NotNull Context.State state, boolean sawModifier,
+                                         @NotNull DeclContextKind declContextKind) {
+    DeclIntroducerInfo info = declIntroducer(context.positionKind(), declContextKind);
 
     if (info.introducerKind() == DeclIntroducerKind.Unrecognized) {
       // A `;` with no modifiers is an empty declaration.
@@ -213,7 +242,7 @@ final class HandleDeclScopeLoop {
   }
 
   // Carbon: HandleDecl(Context&, DeclContextKind).
-  private static void handleDecl(@NotNull Context context) {
+  private static void handleDecl(@NotNull Context context, @NotNull DeclContextKind declContextKind) {
     Context.State state = context.popState();
 
     // Carbon adds a placeholder node, to be replaced by the declaration introducer once it is found.
@@ -224,13 +253,21 @@ final class HandleDeclScopeLoop {
     while (tryHandleAsModifier(context)) {
       sawModifier = true;
     }
-    if (!tryHandleAsDecl(context, state, sawModifier)) {
+    if (!tryHandleAsDecl(context, state, sawModifier, declContextKind)) {
       handleUnrecognizedDecl(context, state);
     }
   }
 
+  static void handleDeclAsClass(@NotNull Context context) {
+    handleDecl(context, DeclContextKind.ClassContext);
+  }
+
+  static void handleDeclAsInterface(@NotNull Context context) {
+    handleDecl(context, DeclContextKind.InterfaceContext);
+  }
+
   static void handleDeclAsRegular(@NotNull Context context) {
-    handleDecl(context);
+    handleDecl(context, DeclContextKind.RegularContext);
   }
 
   // Carbon: HandleDeclScopeLoop(Context&, StateKind).
@@ -243,6 +280,14 @@ final class HandleDeclScopeLoop {
     }
 
     context.pushState(declStateKind);
+  }
+
+  static void handleDeclScopeLoopAsClass(@NotNull Context context) {
+    handleDeclScopeLoop(context, StateKind.DeclAsClass);
+  }
+
+  static void handleDeclScopeLoopAsInterface(@NotNull Context context) {
+    handleDeclScopeLoop(context, StateKind.DeclAsInterface);
   }
 
   static void handleDeclScopeLoopAsRegular(@NotNull Context context) {
