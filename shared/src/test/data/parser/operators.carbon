@@ -1,0 +1,35 @@
+alias A = a + b * c;
+alias A = a * b + c;
+alias A = a - b - c;
+alias A = a % b % c;
+alias A = a == b == c;
+alias A = a < b;
+alias A = a <=> b;
+alias A = a and b and c;
+alias A = a and b or c;
+alias A = not a and b;
+alias A = -a * b;
+alias A = a.b + c.d;
+alias A = &a;
+alias A = *a;
+alias A = ref a;
+alias A = ++a;
+alias A = - a;
+alias A = a+b;
+alias A = a +b;
+alias A = a+ b;
+alias A = i32*;
+alias A = i32**;
+alias A = i32 *;
+alias A = const i32*;
+alias A = a as i32;
+alias A = a as i32 as i64;
+alias A = a unsafe as i32;
+alias A = a unsafe + b;
+alias A = a = b;
+alias A = a where .Self impls I;
+alias A = a + ;
+alias A = a +
+  b;
+alias A = a +
+alias B = b;

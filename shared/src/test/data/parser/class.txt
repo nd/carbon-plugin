@@ -28,7 +28,7 @@ FILE
       CbPsiElement(AliasInitializer)
         PsiElement(Equal)('=')
       PsiWhiteSpace(' ')
-      CbPsiElement(UnportedExpr)
+      CbPsiElement(IdentifierNameExpr)
         PsiElement(Identifier)('B')
       PsiElement(Semi)(';')
     PsiWhiteSpace('\n')

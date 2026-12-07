@@ -52,8 +52,10 @@ public final class NodeKind extends IElementType {
   public static final NodeKind UnportedParamList = new NodeKind("UnportedParamList");
 
   /**
-   * An expression which is skipped because expressions aren't ported yet. Stands for any Carbon
-   * expression subtree. Removed once expressions are ported.
+   * An expression, or the rest of one, which is skipped because its syntax isn't ported yet. Stands
+   * for any Carbon expression subtree. When ported syntax comes first, as in {@code a.b + c}, the node
+   * contains the ported part: {@code UnportedExpr(MemberAccessExpr(a.b) + c)}. Removed once
+   * expressions are ported.
    */
   public static final NodeKind UnportedExpr = new NodeKind("UnportedExpr");
 
@@ -70,6 +72,144 @@ public final class NodeKind extends IElementType {
   public static final NodeKind IdentifierNameQualifierWithParams = new NodeKind("IdentifierNameQualifierWithParams");
   /** A name qualifier without parameters, `A.`: the name and the `.`. */
   public static final NodeKind IdentifierNameQualifierWithoutParams = new NodeKind("IdentifierNameQualifierWithoutParams");
+
+  // ---- Expressions ----
+
+  // Names.
+  public static final NodeKind IdentifierNameExpr = new NodeKind("IdentifierNameExpr");
+  public static final NodeKind SelfValueNameExpr = new NodeKind("SelfValueNameExpr");
+  public static final NodeKind SelfTypeNameExpr = new NodeKind("SelfTypeNameExpr");
+  /** `base` as a member name: `x.base`. */
+  public static final NodeKind BaseName = new NodeKind("BaseName");
+  public static final NodeKind PackageExpr = new NodeKind("PackageExpr");
+  public static final NodeKind CoreNameExpr = new NodeKind("CoreNameExpr");
+  public static final NodeKind CppNameExpr = new NodeKind("CppNameExpr");
+  /** `$0`. */
+  public static final NodeKind PositionalParamExpr = new NodeKind("PositionalParamExpr");
+
+  // Literals. Carbon: CARBON_PARSE_NODE_KIND_TOKEN_LITERAL and the literal expressions.
+  public static final NodeKind BoolLiteralFalse = new NodeKind("BoolLiteralFalse");
+  public static final NodeKind BoolLiteralTrue = new NodeKind("BoolLiteralTrue");
+  public static final NodeKind IntLiteral = new NodeKind("IntLiteral");
+  public static final NodeKind RealLiteral = new NodeKind("RealLiteral");
+  public static final NodeKind CharLiteral = new NodeKind("CharLiteral");
+  public static final NodeKind StringLiteral = new NodeKind("StringLiteral");
+  public static final NodeKind AutoTypeLiteral = new NodeKind("AutoTypeLiteral");
+  public static final NodeKind BoolTypeLiteral = new NodeKind("BoolTypeLiteral");
+  public static final NodeKind CharTypeLiteral = new NodeKind("CharTypeLiteral");
+  public static final NodeKind FloatTypeLiteral = new NodeKind("FloatTypeLiteral");
+  public static final NodeKind IntTypeLiteral = new NodeKind("IntTypeLiteral");
+  public static final NodeKind StringTypeLiteral = new NodeKind("StringTypeLiteral");
+  public static final NodeKind TypeTypeLiteral = new NodeKind("TypeTypeLiteral");
+  public static final NodeKind UnsignedIntTypeLiteral = new NodeKind("UnsignedIntTypeLiteral");
+
+  // Member access.
+  /** `x.name`: the object expression, the `.`, and the name. */
+  public static final NodeKind MemberAccessExpr = new NodeKind("MemberAccessExpr");
+  /** `p->name`: the pointer expression, the `->`, and the name. */
+  public static final NodeKind PointerMemberAccessExpr = new NodeKind("PointerMemberAccessExpr");
+
+  // Parentheses, tuples, calls and indexing.
+  /** The `(` of a parenthesized expression. */
+  public static final NodeKind ParenExprStart = new NodeKind("ParenExprStart");
+  /** `(expr)`: the ParenExprStart, the expression and the `)`. */
+  public static final NodeKind ParenExpr = new NodeKind("ParenExpr");
+  /** The `(` of a tuple literal. */
+  public static final NodeKind TupleLiteralStart = new NodeKind("TupleLiteralStart");
+  /** A `,` in a tuple literal or call arguments. */
+  public static final NodeKind TupleLiteralComma = new NodeKind("TupleLiteralComma");
+  /** `(a, b)`: the TupleLiteralStart, the elements and commas, and the `)`. */
+  public static final NodeKind TupleLiteral = new NodeKind("TupleLiteral");
+  /** The callee and the `(` of a call. */
+  public static final NodeKind CallExprStart = new NodeKind("CallExprStart");
+  /** `f(a, b)`: the CallExprStart, the arguments and commas, and the `)`. */
+  public static final NodeKind CallExpr = new NodeKind("CallExpr");
+  /** The indexed expression and the `[` of an index expression. */
+  public static final NodeKind IndexExprStart = new NodeKind("IndexExprStart");
+  /** `a[i]`: the IndexExprStart, the index and the `]`. */
+  public static final NodeKind IndexExpr = new NodeKind("IndexExpr");
+  // Struct literals.
+  /** `.name` in a struct literal or struct type literal: the `.` and the name. */
+  public static final NodeKind StructFieldDesignator = new NodeKind("StructFieldDesignator");
+  /** The `{` of a struct literal, or of an empty `{}`. */
+  public static final NodeKind StructLiteralStart = new NodeKind("StructLiteralStart");
+  /** `.name = value`: the StructFieldDesignator, the `=` and the value. */
+  public static final NodeKind StructLiteralField = new NodeKind("StructLiteralField");
+  public static final NodeKind StructLiteralComma = new NodeKind("StructLiteralComma");
+  /** `{.a = 1, .b = 2}`: the StructLiteralStart, the fields and commas, and the `}`. */
+  public static final NodeKind StructLiteral = new NodeKind("StructLiteral");
+  /** The `{` of a struct type literal. */
+  public static final NodeKind StructTypeLiteralStart = new NodeKind("StructTypeLiteralStart");
+  /** `.name: type`: the StructFieldDesignator, the `:` and the type. */
+  public static final NodeKind StructTypeLiteralField = new NodeKind("StructTypeLiteralField");
+  public static final NodeKind StructTypeLiteralComma = new NodeKind("StructTypeLiteralComma");
+  /** `{.a: i32, .b: i32}`: the StructTypeLiteralStart, the fields and commas, and the `}`. */
+  public static final NodeKind StructTypeLiteral = new NodeKind("StructTypeLiteral");
+
+  /** `.name` or `.Self` without an object, e.g. in `where .Self impls I`: the `.` and the name. */
+  public static final NodeKind DesignatorExpr = new NodeKind("DesignatorExpr");
+  /** `Self` in a designator `.Self`. */
+  public static final NodeKind SelfTypeName = new NodeKind("SelfTypeName");
+
+  // Operators. Carbon: CARBON_PARSE_NODE_KIND_PREFIX_OPERATOR, CARBON_PARSE_NODE_KIND_INFIX_OPERATOR
+  // and CARBON_PARSE_NODE_KIND_POSTFIX_OPERATOR. A prefix operator node contains the operator and its
+  // operand; an infix one, both operands and the operator between them; a postfix one, the operand and
+  // the operator.
+  public static final NodeKind PrefixOperatorAmp = new NodeKind("PrefixOperatorAmp");
+  public static final NodeKind PrefixOperatorCaret = new NodeKind("PrefixOperatorCaret");
+  public static final NodeKind PrefixOperatorConst = new NodeKind("PrefixOperatorConst");
+  public static final NodeKind PrefixOperatorExpand = new NodeKind("PrefixOperatorExpand");
+  public static final NodeKind PrefixOperatorNot = new NodeKind("PrefixOperatorNot");
+  public static final NodeKind PrefixOperatorMinus = new NodeKind("PrefixOperatorMinus");
+  public static final NodeKind PrefixOperatorMinusMinus = new NodeKind("PrefixOperatorMinusMinus");
+  public static final NodeKind PrefixOperatorPartial = new NodeKind("PrefixOperatorPartial");
+  public static final NodeKind PrefixOperatorPlusPlus = new NodeKind("PrefixOperatorPlusPlus");
+  public static final NodeKind PrefixOperatorRef = new NodeKind("PrefixOperatorRef");
+  public static final NodeKind PrefixOperatorStar = new NodeKind("PrefixOperatorStar");
+  public static final NodeKind InfixOperatorAmp = new NodeKind("InfixOperatorAmp");
+  public static final NodeKind InfixOperatorAmpEqual = new NodeKind("InfixOperatorAmpEqual");
+  public static final NodeKind InfixOperatorAs = new NodeKind("InfixOperatorAs");
+  public static final NodeKind InfixOperatorCaret = new NodeKind("InfixOperatorCaret");
+  public static final NodeKind InfixOperatorCaretEqual = new NodeKind("InfixOperatorCaretEqual");
+  public static final NodeKind InfixOperatorEqual = new NodeKind("InfixOperatorEqual");
+  public static final NodeKind InfixOperatorEqualEqual = new NodeKind("InfixOperatorEqualEqual");
+  public static final NodeKind InfixOperatorExclaimEqual = new NodeKind("InfixOperatorExclaimEqual");
+  public static final NodeKind InfixOperatorGreater = new NodeKind("InfixOperatorGreater");
+  public static final NodeKind InfixOperatorGreaterEqual = new NodeKind("InfixOperatorGreaterEqual");
+  public static final NodeKind InfixOperatorGreaterGreater = new NodeKind("InfixOperatorGreaterGreater");
+  public static final NodeKind InfixOperatorGreaterGreaterEqual = new NodeKind("InfixOperatorGreaterGreaterEqual");
+  public static final NodeKind InfixOperatorLess = new NodeKind("InfixOperatorLess");
+  public static final NodeKind InfixOperatorLessEqual = new NodeKind("InfixOperatorLessEqual");
+  public static final NodeKind InfixOperatorLessEqualGreater = new NodeKind("InfixOperatorLessEqualGreater");
+  public static final NodeKind InfixOperatorLessLess = new NodeKind("InfixOperatorLessLess");
+  public static final NodeKind InfixOperatorLessLessEqual = new NodeKind("InfixOperatorLessLessEqual");
+  public static final NodeKind InfixOperatorMinus = new NodeKind("InfixOperatorMinus");
+  public static final NodeKind InfixOperatorMinusEqual = new NodeKind("InfixOperatorMinusEqual");
+  public static final NodeKind InfixOperatorPercent = new NodeKind("InfixOperatorPercent");
+  public static final NodeKind InfixOperatorPercentEqual = new NodeKind("InfixOperatorPercentEqual");
+  public static final NodeKind InfixOperatorPipe = new NodeKind("InfixOperatorPipe");
+  public static final NodeKind InfixOperatorPipeEqual = new NodeKind("InfixOperatorPipeEqual");
+  public static final NodeKind InfixOperatorPlus = new NodeKind("InfixOperatorPlus");
+  public static final NodeKind InfixOperatorPlusEqual = new NodeKind("InfixOperatorPlusEqual");
+  public static final NodeKind InfixOperatorSlash = new NodeKind("InfixOperatorSlash");
+  public static final NodeKind InfixOperatorSlashEqual = new NodeKind("InfixOperatorSlashEqual");
+  public static final NodeKind InfixOperatorStar = new NodeKind("InfixOperatorStar");
+  public static final NodeKind InfixOperatorStarEqual = new NodeKind("InfixOperatorStarEqual");
+  public static final NodeKind PostfixOperatorStar = new NodeKind("PostfixOperatorStar");
+
+  /**
+   * The first operand of `and`. Carbon adds it so that checking can insert control flow between the
+   * operands. Contains the operand, but not the `and`.
+   */
+  public static final NodeKind ShortCircuitOperandAnd = new NodeKind("ShortCircuitOperandAnd");
+  /** The first operand of `or`, like {@link #ShortCircuitOperandAnd}. */
+  public static final NodeKind ShortCircuitOperandOr = new NodeKind("ShortCircuitOperandOr");
+  /** `a and b`: the ShortCircuitOperandAnd, the `and`, and the second operand. */
+  public static final NodeKind ShortCircuitOperatorAnd = new NodeKind("ShortCircuitOperatorAnd");
+  /** `a or b`: the ShortCircuitOperandOr, the `or`, and the second operand. */
+  public static final NodeKind ShortCircuitOperatorOr = new NodeKind("ShortCircuitOperatorOr");
+  /** `unsafe` before an operator, `a unsafe as T`: the first operand and the `unsafe`. */
+  public static final NodeKind UnsafeModifier = new NodeKind("UnsafeModifier");
 
   // ---- Alias ----
   public static final NodeKind AliasIntroducer = new NodeKind("AliasIntroducer");
@@ -139,6 +279,83 @@ public final class NodeKind extends IElementType {
   public static final NodeKind ProtectedModifier = new NodeKind("ProtectedModifier");
   public static final NodeKind StaticModifier = new NodeKind("StaticModifier");
   public static final NodeKind VirtualModifier = new NodeKind("VirtualModifier");
+
+  /** The tokens listed with CARBON_PARSE_NODE_KIND_PREFIX_OPERATOR, mapped to their node kinds. */
+  private static final Map<IElementType, NodeKind> PREFIX_OPERATORS = Map.ofEntries(
+    Map.entry(CbToken.Amp, PrefixOperatorAmp),
+    Map.entry(CbToken.Caret, PrefixOperatorCaret),
+    Map.entry(CbToken.Const, PrefixOperatorConst),
+    Map.entry(CbToken.Expand, PrefixOperatorExpand),
+    Map.entry(CbToken.Not, PrefixOperatorNot),
+    Map.entry(CbToken.Minus, PrefixOperatorMinus),
+    Map.entry(CbToken.MinusMinus, PrefixOperatorMinusMinus),
+    Map.entry(CbToken.Partial, PrefixOperatorPartial),
+    Map.entry(CbToken.PlusPlus, PrefixOperatorPlusPlus),
+    Map.entry(CbToken.Ref, PrefixOperatorRef),
+    Map.entry(CbToken.Star, PrefixOperatorStar)
+  );
+
+  /** The tokens listed with CARBON_PARSE_NODE_KIND_INFIX_OPERATOR, mapped to their node kinds. */
+  private static final Map<IElementType, NodeKind> INFIX_OPERATORS = Map.ofEntries(
+    Map.entry(CbToken.Amp, InfixOperatorAmp),
+    Map.entry(CbToken.AmpEqual, InfixOperatorAmpEqual),
+    Map.entry(CbToken.As, InfixOperatorAs),
+    Map.entry(CbToken.Caret, InfixOperatorCaret),
+    Map.entry(CbToken.CaretEqual, InfixOperatorCaretEqual),
+    Map.entry(CbToken.Equal, InfixOperatorEqual),
+    Map.entry(CbToken.EqualEqual, InfixOperatorEqualEqual),
+    Map.entry(CbToken.ExclaimEqual, InfixOperatorExclaimEqual),
+    Map.entry(CbToken.Greater, InfixOperatorGreater),
+    Map.entry(CbToken.GreaterEqual, InfixOperatorGreaterEqual),
+    Map.entry(CbToken.GreaterGreater, InfixOperatorGreaterGreater),
+    Map.entry(CbToken.GreaterGreaterEqual, InfixOperatorGreaterGreaterEqual),
+    Map.entry(CbToken.Less, InfixOperatorLess),
+    Map.entry(CbToken.LessEqual, InfixOperatorLessEqual),
+    Map.entry(CbToken.LessEqualGreater, InfixOperatorLessEqualGreater),
+    Map.entry(CbToken.LessLess, InfixOperatorLessLess),
+    Map.entry(CbToken.LessLessEqual, InfixOperatorLessLessEqual),
+    Map.entry(CbToken.Minus, InfixOperatorMinus),
+    Map.entry(CbToken.MinusEqual, InfixOperatorMinusEqual),
+    Map.entry(CbToken.Percent, InfixOperatorPercent),
+    Map.entry(CbToken.PercentEqual, InfixOperatorPercentEqual),
+    Map.entry(CbToken.Pipe, InfixOperatorPipe),
+    Map.entry(CbToken.PipeEqual, InfixOperatorPipeEqual),
+    Map.entry(CbToken.Plus, InfixOperatorPlus),
+    Map.entry(CbToken.PlusEqual, InfixOperatorPlusEqual),
+    Map.entry(CbToken.Slash, InfixOperatorSlash),
+    Map.entry(CbToken.SlashEqual, InfixOperatorSlashEqual),
+    Map.entry(CbToken.Star, InfixOperatorStar),
+    Map.entry(CbToken.StarEqual, InfixOperatorStarEqual)
+  );
+
+  /** The tokens listed with CARBON_PARSE_NODE_KIND_POSTFIX_OPERATOR, mapped to their node kinds. */
+  private static final Map<IElementType, NodeKind> POSTFIX_OPERATORS = Map.ofEntries(
+    Map.entry(CbToken.Star, PostfixOperatorStar)
+  );
+
+  /** The node kind of a prefix operator token. Carbon: the switch in HandleExprLoopForPrefixOperator. */
+  public static @NotNull NodeKind prefixOperator(@Nullable IElementType token) {
+    return operator(PREFIX_OPERATORS, token, "prefix");
+  }
+
+  /** The node kind of an infix operator token. Carbon: the switch in HandleExprLoopForInfixOperator. */
+  public static @NotNull NodeKind infixOperator(@Nullable IElementType token) {
+    return operator(INFIX_OPERATORS, token, "infix");
+  }
+
+  /** The node kind of a postfix operator token. Carbon: the switch in HandleExprLoop. */
+  public static @NotNull NodeKind postfixOperator(@Nullable IElementType token) {
+    return operator(POSTFIX_OPERATORS, token, "postfix");
+  }
+
+  private static @NotNull NodeKind operator(@NotNull Map<IElementType, NodeKind> table, @Nullable IElementType token,
+                                            @NotNull String fixity) {
+    NodeKind kind = token == null ? null : table.get(token);
+    if (kind == null) {
+      throw new IllegalStateException("Unexpected token kind for " + fixity + " operator: " + token);
+    }
+    return kind;
+  }
 
   /**
    * The tokens listed with CARBON_PARSE_NODE_KIND_TOKEN_MODIFIER, mapped to their node kinds.

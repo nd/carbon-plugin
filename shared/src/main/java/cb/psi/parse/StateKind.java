@@ -160,8 +160,382 @@ public enum StateKind {
 
   // Handles processing of an expression.
   //
-  // Not ported yet: handled by Unported.handleUnportedExpr, which skips the expression.
+  // if <...>
+  // ^~
+  //   1. Expr
+  //   2. IfExprCondition
+  //   3. IfExprFinish
+  //
+  // <prefix operator> <...>
+  // ^~~~~~~~~~~~~~~~~
+  //   1. Expr
+  //   2. ExprLoopForPrefix
+  //
+  //  <...>
+  // ^
+  //   1. ExprInPostfix
+  //   2. ExprLoop
+  //
+  // Not ported yet: `if`, which ExprInPostfix skips as UnportedExpr.
   Expr,
+
+  // Handles the initial part of postfix expressions, such as an identifier or
+  // literal value, then proceeds to the loop.
+  //
+  // identifier
+  // ^~~~~~~~~~
+  // literal
+  // ^~~~~~~
+  // self
+  // ^~~~
+  // Self
+  // ^~~~
+  //   1. ExprInPostfixLoop
+  //
+  //  {
+  // ^
+  //   1. BraceExpr
+  //   2. ExprInPostfixLoop
+  //
+  //  (
+  // ^
+  //   1. ParenExpr
+  //   2. ExprInPostfixLoop
+  //
+  //  array
+  // ^
+  //   1. ArrayExpr
+  //   2. ExprInPostfixLoop
+  //
+  //  form
+  // ^
+  //   1. FormExpr
+  //   2. ExprInPostfixLoop
+  //
+  //  <???>
+  // ^
+  //   (state done)
+  //
+  // Not ported yet: `array`, `form`, `typeof`, `if` and lambdas, which are skipped as
+  // UnportedExpr.
+  ExprInPostfix,
+
+  // Handles looping through elements following the initial postfix expression,
+  // such as designators or parenthesized parameters.
+  //
+  // expr . <...>
+  //     ^
+  //   1. PeriodAsExpr
+  //   2. ExprInPostfixLoop
+  //
+  // expr -> <...>
+  //     ^
+  //   1. ArrowExpr
+  //   2. ExprInPostfixLoop
+  //
+  // expr ( <...> )
+  //     ^
+  //   1. CallExpr
+  //   2. ExprInPostfixLoop
+  //
+  // expr [ <...> ]
+  //     ^
+  //   1. IndexExprStart
+  //   2. ExprInPostfixLoop
+  //
+  //  <...>
+  // ^
+  //   (state done)
+  ExprInPostfixLoop,
+
+  // Handles processing of an expression.
+  //
+  // expr <infix operator> <...>
+  //      ^~~~~~~~~~~~~~~~
+  //   1. Expr
+  //   2. ExprLoopForBinary
+  //
+  // expr <postfix operator>
+  //      ^~~~~~~~~~~~~~~~~~
+  //   1. ExprLoop
+  //
+  // expr <short circuit operator> <...>
+  //      ^~~~~~~~~~~~~~~~~~~~~~~~
+  //   1. Expr
+  //   2. ExprLoopForShortCircuitOperator
+  //
+  // expr <...>
+  //     ^
+  //   (state done)
+  //
+  // Not ported yet: `where`, which skips the rest of the expression as UnportedExpr.
+  ExprLoop,
+
+  // Completes an ExprLoop pass by adding an infix operator, then goes back
+  // to ExprLoop.
+  //
+  // expr <infix operator> expr <...>
+  //                           ^
+  //   1. ExprLoop
+  ExprLoopForInfixOperator,
+
+  // Completes an ExprLoop pass by adding a prefix operator, then goes back
+  // to ExprLoop.
+  //
+  // <prefix operator> expr <...>
+  //                       ^
+  //   1. ExprLoop
+  ExprLoopForPrefixOperator,
+
+  // Completes an ExprLoop pass by adding a short circuit operator, then goes back
+  // to ExprLoop.
+  //
+  // expr <short circuit operator> expr <...>
+  //                                   ^
+  //   1. ExprLoop
+  ExprLoopForShortCircuitOperatorAsAnd,
+  ExprLoopForShortCircuitOperatorAsOr,
+
+  // Handles `.name` or `->name` expressions.
+  //
+  // . name
+  // ^~~~~~
+  // -> name
+  // ^~~~~~~
+  //   (state done)
+  //
+  // . <???>  (<???> consumed if it is a keyword)
+  // ^
+  // -> <???>  (<???> consumed if it is a keyword)
+  // ^~
+  //   (state done)
+  //
+  // expr . ( <...> )
+  //      ^
+  //   1. OnlyParenExpr
+  //   2. CompoundMemberAccess
+  //
+  // expr -> ( <...> )
+  //      ^~
+  //   1. OnlyParenExpr
+  //   2. CompoundPointerMemberAccess
+  //
+  PeriodAsExpr,
+  PeriodAsStruct,
+
+  // Handles the `{` of a brace expression.
+  //
+  // {}
+  // ^
+  //   1. BraceExprFinishAsUnknown
+  //
+  // { <...> }
+  // ^
+  //   1. BraceExprParamAsUnknown
+  //   2. BraceExprFinishAsUnknown
+  BraceExpr,
+
+  // Handles a brace expression parameter. Note this will always start as unknown,
+  // but should be known after the first valid parameter. All later inconsistent
+  // parameters are invalid.
+  //
+  // { .foo <...> }
+  //  ^
+  //   1. PeriodAsStruct
+  //   2. BraceExprParamAfterDesignatorAs(Type|Value|Unknown)
+  //
+  // { <???>
+  //  ^
+  //   1. BraceExprParamFinishAs(Type|Value|Unknown)
+  BraceExprParamAsType,
+  BraceExprParamAsValue,
+  BraceExprParamAsUnknown,
+
+  // Handles a brace expression parameter after the initial designator. This
+  // should be at a `:` or `=`, depending on whether it's a type or value literal.
+  //
+  // { .foo = bar <...> }
+  //        ^
+  //   1. Expr
+  //   2. BraceExprParamFinishAsValue
+  //
+  // { .foo: bar <...> }
+  //       ^
+  //   1. Expr
+  //   2. BraceExprParamFinishAsType
+  //
+  // { .foo <???>
+  //       ^
+  //   1. BraceExprParamFinishAs(Type|Value|Unknown)
+  BraceExprParamAfterDesignatorAsType,
+  BraceExprParamAfterDesignatorAsValue,
+  BraceExprParamAfterDesignatorAsUnknown,
+
+  // Handles the end of a brace expression parameter.
+  //
+  // { <...> }
+  //        ^
+  //   (state done)
+  //
+  // { .foo = bar, <...> }
+  //             ^
+  //   1. BraceExprParamAsValue
+  //
+  // { .foo: bar, <...> }
+  //            ^
+  //   1. BraceExprParamAsType
+  //
+  // { <???> , <...> }
+  //         ^
+  //   1. BraceExprParamAsUnknown
+  BraceExprParamFinishAsType,
+  BraceExprParamFinishAsValue,
+  BraceExprParamFinishAsUnknown,
+
+  // Handles the `}` of a brace expression.
+  //
+  // { <...> }
+  //         ^
+  //   (state done)
+  BraceExprFinishAsType,
+  BraceExprFinishAsValue,
+  BraceExprFinishAsUnknown,
+
+  // Handles compound member access `(` after `->` or `.`
+  //
+  // ( <...> )
+  // ^
+  //   1. Expr
+  //   2. OnlyParenExprFinish
+  OnlyParenExpr,
+
+  // Handles the `)` after `->(` <...> or `.(` <...>
+  //
+  // ( <...> )
+  //         ^
+  OnlyParenExprFinish,
+
+  // Handles the `(` of an expression that's presumed to be a parenthesized
+  // single expression, but may later be reclassified as a tuple literal.
+  //
+  // ( )
+  // ^
+  //   1. TupleLiteralFinish
+  //
+  // ( <...> )
+  // ^
+  //   1. Expr
+  //   2. ExprAfterOpenParenFinish
+  //   3. ParenExprFinish             (SPECIAL: may be replaced)
+  ParenExpr,
+
+  // Handles the `)` of a tuple literal.
+  //
+  // ( <...> )
+  //         ^
+  //   (state done)
+  TupleLiteralFinish,
+
+  // Handles the end of an expression following an open parenthesis.
+  //
+  // ( <...> , )
+  //         ^
+  //   (state done)
+  //   SPECIAL: parent becomes TupleLiteralFinish
+  //
+  // ( <...> , <...> )
+  //         ^
+  //   1. Expr
+  //   2. TupleLiteralElementFinish
+  //   SPECIAL: parent becomes TupleLiteralFinish
+  //
+  // ( <...> )
+  //        ^
+  //   (state done)
+  ExprAfterOpenParenFinish,
+
+  // Handles the end of an expression that is known to be an element of a tuple
+  // literal expression.
+  //
+  // ( <...> , )
+  //         ^
+  //   (state done)
+  //
+  // ( <...> , <...> )
+  //         ^
+  //   1. Expr
+  //   2. TupleLiteralElementFinish
+  //
+  // ( <...> )
+  //        ^
+  //   (state done)
+  TupleLiteralElementFinish,
+
+  // Handles the `)` of a parenthesized single expression.
+  //
+  // ( <...> )
+  //         ^
+  //   (state done)
+  ParenExprFinish,
+
+  // Handles a call expression `(...)`.
+  //
+  // F()
+  //  ^
+  //   1. CallExprFinish
+  //
+  // F( <...>
+  //  ^
+  //   1. Expr
+  //   2. TupleLiteralElementFinish
+  //   3. CallExprFinish
+  CallExpr,
+
+  // Handles finishing the call expression.
+  //
+  // F(a, b)
+  //       ^
+  //   (state done)
+  CallExprFinish,
+
+  // Handles an index expression:
+  //
+  // a[0]
+  //  ^
+  //   1. Expr
+  //   2. IndexExprFinish
+  IndexExpr,
+
+  // Handles finishing the index expression.
+  //
+  // a[0]
+  //    ^
+  //   (state done)
+  IndexExprFinish,
+
+  // Handles a compound member access after we parse the name expression.
+  //
+  // expr . ( expr )
+  //                ^
+  CompoundMemberAccess,
+
+  // Handles a compound pointer member access after we parse the name expression.
+  //
+  // expr -> ( expr )
+  //                 ^
+  CompoundPointerMemberAccess,
+
+  // Handles `->name` expressions. Identical to PeriodAsExpr except for the
+  // leading token.
+  //
+  // -> name
+  // ^~~~~~~
+  //   (state done)
+  //
+  // -> <???>  (<???> consumed if it is a keyword)
+  // ^~
+  //   (state done)
+  ArrowExpr,
 
   // Handles `export <name>`, after the introducer and modifiers.
   //

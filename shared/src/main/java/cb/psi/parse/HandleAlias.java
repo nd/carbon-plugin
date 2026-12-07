@@ -30,7 +30,7 @@ final class HandleAlias {
     if (context.positionIs(CbToken.Equal)) {
       context.addLeafNode(NodeKind.AliasInitializer);
       context.pushState(state, StateKind.AliasFinish);
-      context.pushState(StateKind.Expr);
+      context.pushStateForExpr();
     }
     else {
       context.errorAfterPreviousToken("`alias` requires a `=` for the source");

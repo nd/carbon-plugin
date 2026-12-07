@@ -3,6 +3,7 @@ package cb.psi.parse;
 import cb.psi.CbToken;
 import com.intellij.lang.PsiBuilder;
 import com.intellij.psi.tree.IElementType;
+import com.intellij.psi.tree.TokenSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,36 +25,28 @@ final class Unported {
   }
 
   /**
-   * Skips an expression. Stands for Carbon's HandleExpr and the expression states after it.
+   * Tokens which start an expression whose Carbon handling isn't ported: {@code if}, and the primary
+   * expressions which need their own states ({@code array}, {@code form}, {@code typeof}).
+   * HandleExprInPostfix skips such an expression as UnportedExpr.
+   */
+  static final TokenSet UNPORTED_EXPR_STARTS = TokenSet.create(
+    CbToken.If, CbToken.Array, CbToken.Form, CbToken.TypeOf);
+
+  /**
+   * Skips the rest of an expression whose syntax isn't ported, starting at the current token, which
+   * is always skipped. The caller adds the UnportedExpr node around it.
    * <p>
    * The expression ends before a {@code ;}, a {@code ,}, an unmatched closing bracket, a token which
-   * can only start a declaration, or a line which doesn't continue the expression's first line (see
-   * {@link Context#positionContinues}). Bracket groups are skipped as a whole.
-   * <p>
-   * If there is no expression at all, this reports "expected expression" and adds an InvalidParse
-   * node, as Carbon's HandleExprInPostfix does for a token which can't start an expression.
+   * can only start a declaration, or a line which doesn't continue the line of the expression's
+   * {@code root} token (see {@link Context#positionContinues}). Bracket groups are skipped as a whole.
    */
-  static void handleUnportedExpr(@NotNull Context context) {
-    Context.State state = context.popState();
-
-    if (endsExpr(context.positionKind())) {
-      // Carbon: the `default` case of HandleExprInPostfix. Carbon puts the error at the token instead
-      // when the expression starts a statement; there are no statements yet.
-      context.errorAfterPreviousToken("expected expression");
-      // Add a node to keep the parse tree balanced.
-      context.addInvalidParse();
-      context.returnErrorOnState();
-      return;
-    }
-
-    PsiBuilder.Marker expr = context.builder().mark();
+  static void skipRestOfExpr(@NotNull Context context, int root) {
     do {
       if (!context.skipMatchingGroup()) {
         context.consume();
       }
     }
-    while (!endsExpr(context.positionKind()) && context.positionContinues(state.token()));
-    expr.done(NodeKind.UnportedExpr);
+    while (!endsExpr(context.positionKind()) && context.positionContinues(root));
   }
 
   private static boolean endsExpr(@Nullable IElementType kind) {

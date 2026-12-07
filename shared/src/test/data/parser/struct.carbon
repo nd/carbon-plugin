@@ -1,0 +1,30 @@
+alias A = {};
+alias A = {.a: i32};
+alias A = {.a: i32,};
+alias A = {.a: i32, .b: i32};
+alias A = {.a = 0};
+alias A = {.a = 0, .b = 1,};
+alias A = {.a = {.b = 1}}.a.b;
+alias A = {,};
+alias A = {.a: i32,,};
+alias A = {.a = 0,,};
+alias A = {.a: i32 banana};
+alias A = {.a = 0 banana};
+alias A = {a:};
+alias A = {a=};
+alias A = {a};
+alias A = {.7 = 8};
+alias A = {.a:};
+alias A = {.a=};
+alias A = {.a: i32, .b = 0};
+alias A = {.a = 0, b: i32};
+alias A = {.a = 1, .b, .c: i32};
+alias A = {.a};
+alias A = {.};
+alias A = {.(a) = 1};
+alias A = {."a": i32};
+alias A = {: i32};
+alias A = {.a: i32
+alias B = b;
+alias A = {.a = 1,
+  .b = 2};
