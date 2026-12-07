@@ -282,7 +282,6 @@ public class CbLexer extends LexerBase {
   private void readColon() {
     // :
     // :=
-    // :!
     // :?
     myTokenStart = myOffset;
     myToken = CbToken.Colon;
@@ -291,9 +290,6 @@ public class CbLexer extends LexerBase {
       char c = myBuffer.charAt(myOffset + 1);
       if (c == '=') {
         myToken = CbToken.ColonEqual;
-        length = 2;
-      } else if (c == '!') {
-        myToken = CbToken.ColonExclaim;
         length = 2;
       } else if (c == '?') {
         myToken = CbToken.ColonQuestion;

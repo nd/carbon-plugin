@@ -22,7 +22,6 @@ class CbToken(
     @JvmField val AmpEqual = CbToken("AmpEqual", CbTokenId.AMP_EQUAL, "&=")
     @JvmField val CaretEqual = CbToken("CaretEqual", CbTokenId.CARET_EQUAL, "^=")
     @JvmField val ColonEqual = CbToken("ColonEqual", CbTokenId.COLON_EQUAL, ":=")
-    @JvmField val ColonExclaim = CbToken("ColonExclaim", CbTokenId.COLON_EXCLAIM, ":!")
     @JvmField val EqualEqual = CbToken("EqualEqual", CbTokenId.EQUAL_EQUAL, "==")
     @JvmField val EqualGreater = CbToken("EqualGreater", CbTokenId.EQUAL_GREATER, "=>")
     @JvmField val ExclaimEqual = CbToken("ExclaimEqual", CbTokenId.EXCLAIM_EQUAL, "!=")
@@ -178,7 +177,7 @@ class CbToken(
 
     @JvmField
     val OPERATORS = arrayOf(
-      GreaterGreaterEqual, LessLessEqual, AmpEqual, CaretEqual, ColonEqual, ColonExclaim, EqualEqual,
+      GreaterGreaterEqual, LessLessEqual, AmpEqual, CaretEqual, ColonEqual, EqualEqual,
       EqualGreater, ExclaimEqual, GreaterEqual, GreaterGreater, LessEqual, LessGreater, LessLess, LessMinus,
       MinusEqual, MinusGreater, MinusMinus, PercentEqual, PipeEqual, PlusEqual, PlusPlus, SlashEqual,
       StarEqual, TildeEqual, Amp, Caret, Colon, Equal, Exclaim, Greater, Less, Minus, Percent, Pipe, Plus, Question,
@@ -214,7 +213,6 @@ class CbTokenId {
     const val AMP_EQUAL = 7
     const val CARET_EQUAL = 8
     const val COLON_EQUAL = 9
-    const val COLON_EXCLAIM = 10
     const val EQUAL_EQUAL = 11
     const val EQUAL_GREATER = 12
     const val EXCLAIM_EQUAL = 13
