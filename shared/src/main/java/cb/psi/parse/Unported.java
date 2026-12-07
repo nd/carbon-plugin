@@ -46,37 +46,37 @@ final class Unported {
   }
 
   /**
-   * Tokens which start an expression whose Carbon handling isn't ported: {@code if}, and the primary
-   * expressions which need their own states ({@code array}, {@code form}, {@code typeof}).
+   * Tokens which start an expression whose Carbon handling isn't ported: the primary expressions
+   * which need their own states ({@code array}, {@code form}, {@code typeof}).
    * HandleExprInPostfix skips such an expression as UnportedExpr.
    */
   static final TokenSet UNPORTED_EXPR_STARTS = TokenSet.create(
-    CbToken.If, CbToken.Array, CbToken.Form, CbToken.TypeOf);
+    CbToken.Array, CbToken.Form, CbToken.TypeOf);
 
   /**
    * Skips the rest of an expression whose syntax isn't ported, starting at the current token, which
    * is always skipped. The caller adds the UnportedExpr node around it.
    * <p>
-   * The expression ends before a {@code ;}, a {@code ,}, a {@code =} unless {@code equalContinues}
-   * (it isn't an expression operator, and starts the initializer of a {@code let} or {@code var}; but
-   * it is part of a {@code where} requirement), an unmatched closing bracket, a token which
+   * The expression ends before a {@code ;}, a {@code ,}, a {@code =} (it isn't an expression
+   * operator, and starts the initializer of a {@code let} or {@code var}), an unmatched closing
+   * bracket, a token which
    * can only start a declaration, or a line which doesn't continue the line of the expression's
    * {@code root} token (see {@link Context#positionContinues}). Bracket groups are skipped as a whole.
    */
-  static void skipRestOfExpr(@NotNull Context context, int root, boolean equalContinues) {
+  static void skipRestOfExpr(@NotNull Context context, int root) {
     do {
       if (!context.skipMatchingGroup()) {
         context.consume();
       }
     }
-    while (!endsExpr(context.positionKind(), equalContinues) && context.positionContinues(root));
+    while (!endsExpr(context.positionKind()) && context.positionContinues(root));
   }
 
-  private static boolean endsExpr(@Nullable IElementType kind, boolean equalContinues) {
+  private static boolean endsExpr(@Nullable IElementType kind) {
     return kind == null ||
            kind == CbToken.Semi ||
            kind == CbToken.Comma ||
-           (kind == CbToken.Equal && !equalContinues) ||
+           kind == CbToken.Equal ||
            kind == CbToken.CloseParen ||
            kind == CbToken.CloseSquareBracket ||
            kind == CbToken.CloseCurlyBrace ||

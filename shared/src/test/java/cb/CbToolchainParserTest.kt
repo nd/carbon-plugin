@@ -305,12 +305,6 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     private const val NO_SKIP_INTO_NEXT_LINE =
       "IDE recovery doesn't skip into a next line which starts a new declaration (Context.skipPastLikelyEnd)"
 
-    private const val IF_EXPR_NOT_PORTED =
-      "`if` expressions not ported: the skipped UnportedExpr takes the `{ ... }` body after a return type"
-
-    private const val WHERE_NOT_PORTED =
-      "`where` not ported: the skipped UnportedExpr takes the `= ...` default value after an invalid rewrite"
-
     /** The difference is inside a top-level node. */
     private fun inside(reason: String) = KnownDifference(reason, topLevelMatches = true)
 
@@ -339,14 +333,6 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       // Carbon's test says "We should resume parsing here after the previous error": the IDE does.
       "class/fail_base.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
       "basics/fail_missing_token_locations.carbon / fail_semi_before_comment.carbon" to atTopLevel(NO_SKIP_INTO_NEXT_LINE),
-      "if_expr/in_type.carbon" to atTopLevel(IF_EXPR_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_after_and.carbon" to inside(WHERE_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_binary_op_after_designator.carbon" to inside(WHERE_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_designator_in_parens.carbon" to inside(WHERE_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_dot_keyword.carbon" to inside(WHERE_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_dot_self.carbon" to inside(WHERE_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_not_designator.carbon" to inside(WHERE_NOT_PORTED),
-      "where_expr/fail_rewrite.carbon / fail_postfix_after_designator.carbon" to inside(WHERE_NOT_PORTED),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")

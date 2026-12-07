@@ -106,6 +106,9 @@ final class HandleDeclScopeLoop {
     if (token == CbToken.Export) {
       return nonPackaging(NodeKind.ExportIntroducer, StateKind.ExportName);
     }
+    if (token == CbToken.Where) {
+      return nonPackaging(NodeKind.WhereAssignmentIntroducer, StateKind.WhereAssignment);
+    }
     if (token == CbToken.Fn) {
       return nonPackaging(NodeKind.FunctionIntroducer, StateKind.FunctionIntroducer);
     }
@@ -120,7 +123,6 @@ final class HandleDeclScopeLoop {
         token == CbToken.MatchFirst ||
         token == CbToken.Observe ||
         token == CbToken.Require ||
-        token == CbToken.Where ||
         token == CbToken.Inline) {
       return UNPORTED;
     }

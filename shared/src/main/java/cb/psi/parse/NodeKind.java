@@ -296,6 +296,23 @@ public final class NodeKind extends IElementType {
   public static final NodeKind AssociatedConstantInitializer = new NodeKind("AssociatedConstantInitializer");
   public static final NodeKind AssociatedConstantDecl = new NodeKind("AssociatedConstantDecl");
 
+  // ---- If expressions ----
+  public static final NodeKind IfExprIf = new NodeKind("IfExprIf");
+  public static final NodeKind IfExprThen = new NodeKind("IfExprThen");
+  public static final NodeKind IfExprElse = new NodeKind("IfExprElse");
+
+  // ---- Where expressions and where assignments ----
+  public static final NodeKind RewriteDesignatorExpr = new NodeKind("RewriteDesignatorExpr");
+  public static final NodeKind RequirementAnd = new NodeKind("RequirementAnd");
+  public static final NodeKind RequirementEqual = new NodeKind("RequirementEqual");
+  public static final NodeKind RequirementEqualEqual = new NodeKind("RequirementEqualEqual");
+  public static final NodeKind RequirementImpls = new NodeKind("RequirementImpls");
+  public static final NodeKind WhereExpr = new NodeKind("WhereExpr");
+  public static final NodeKind WhereOperand = new NodeKind("WhereOperand");
+  public static final NodeKind WhereAssignmentIntroducer = new NodeKind("WhereAssignmentIntroducer");
+  public static final NodeKind WhereAssignmentOperator = new NodeKind("WhereAssignmentOperator");
+  public static final NodeKind WhereAssignmentDecl = new NodeKind("WhereAssignmentDecl");
+
   // ---- Functions ----
   public static final NodeKind FunctionIntroducer = new NodeKind("FunctionIntroducer");
   public static final NodeKind ReturnType = new NodeKind("ReturnType");

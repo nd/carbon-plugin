@@ -26,8 +26,8 @@ import org.jetbrains.annotations.Nullable;
  * The loop states keep an open marker at the start of the expression, which the next node closes
  * around the nodes added so far: see {@link Context#wrapPrecedingNodes}.
  * <p>
- * Not ported yet: {@code if}, {@code where}, {@code array}, {@code form}, {@code typeof} and lambdas,
- * which are skipped as UnportedExpr.
+ * Not ported yet: {@code array}, {@code form}, {@code typeof} and lambdas, which are skipped as
+ * UnportedExpr.
  */
 final class HandleExpr {
 
@@ -47,10 +47,8 @@ final class HandleExpr {
     Context.State state = context.popState();
 
     // Check for a prefix operator.
-    //
-    // Not ported yet: `if`, which HandleExprInPostfix skips as UnportedExpr.
     PrecedenceGroup operatorPrecedence = PrecedenceGroup.forLeading(context.positionKind());
-    if (operatorPrecedence != null && !context.positionIs(CbToken.If)) {
+    if (operatorPrecedence != null) {
       Context.TokenDiagnostic fixityDiagnostic = null;
       if (PrecedenceGroup.getPriority(state.ambientPrecedence(), operatorPrecedence) != OperatorPriority.RightFirst) {
         // The precedence rules don't permit this prefix operator in this
@@ -69,8 +67,14 @@ final class HandleExpr {
         fixityDiagnostic = context.diagnoseOperatorFixity(Context.OperatorFixity.Prefix);
       }
 
-      // Carbon: for `if`, push IfExprFinish and IfExprFinishCondition instead.
-      context.pushStateForExprLoop(StateKind.ExprLoopForPrefixOperator, state.ambientPrecedence(), operatorPrecedence);
+      if (context.positionIs(CbToken.If)) {
+        // Both get a marker before the `if`: IfExprFinish's, opened first, is the outer one.
+        context.pushStateWithSubtreeStart(StateKind.IfExprFinish);
+        context.pushStateWithSubtreeStart(StateKind.IfExprFinishCondition);
+      }
+      else {
+        context.pushStateForExprLoop(StateKind.ExprLoopForPrefixOperator, state.ambientPrecedence(), operatorPrecedence);
+      }
 
       context.consume(fixityDiagnostic);
       context.pushStateForExpr(operatorPrecedence);
@@ -138,7 +142,7 @@ final class HandleExpr {
       // primary expression with its own states, so it's pushed here too; it finds the end of the
       // expression.
       PsiBuilder.Marker unported = context.builder().mark();
-      Unported.skipRestOfExpr(context, context.position(), /*equalContinues=*/false);
+      Unported.skipRestOfExpr(context, context.position());
       unported.done(NodeKind.UnportedExpr);
       context.pushState(state);
       return;
@@ -353,15 +357,20 @@ final class HandleExpr {
       }
     }
 
+    // `where` also needs a virtual parse tree node, and parses its right
+    // argument in a mode where it can handle requirement operators like
+    // `impls` and `=`.
+    //
+    // IDE-specific: as for `and` and `or` below, the WhereOperand node is closed before the `where`,
+    // so it contains only the operand. The WhereFinish state replaces this loop state: the expression
+    // ends after the requirements.
     if (operatorKind == CbToken.Where) {
-      // Carbon: add a WhereOperand node, and push WhereFinish and RequirementBegin. Not ported yet: the
-      // rest of the expression is skipped, and closes the marker as UnportedExpr around the expression
-      // parsed so far.
-      Unported.skipRestOfExpr(context, context.position(), /*equalContinues=*/true);
-      context.addNode(state, NodeKind.UnportedExpr);
-      if (state.hasError()) {
-        context.returnErrorOnState();
-      }
+      Context.State next = context.wrapPrecedingNodes(state);
+      context.addNode(state, NodeKind.WhereOperand);
+      int operatorToken = context.position();
+      context.consume(fixityDiagnostic);
+      context.pushState(next.withToken(operatorToken).withLhsPrecedence(operatorPrecedence), StateKind.WhereFinish);
+      context.pushStateWithSubtreeStart(StateKind.RequirementBegin);
       return;
     }
 

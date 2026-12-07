@@ -175,8 +175,6 @@ public enum StateKind {
   // ^
   //   1. ExprInPostfix
   //   2. ExprLoop
-  //
-  // Not ported yet: `if`, which ExprInPostfix skips as UnportedExpr.
   Expr,
 
   // Handles the initial part of postfix expressions, such as an identifier or
@@ -216,8 +214,7 @@ public enum StateKind {
   // ^
   //   (state done)
   //
-  // Not ported yet: `array`, `form`, `typeof`, `if` and lambdas, which are skipped as
-  // UnportedExpr.
+  // Not ported yet: `array`, `form`, `typeof` and lambdas, which are skipped as UnportedExpr.
   ExprInPostfix,
 
   // Handles looping through elements following the initial postfix expression,
@@ -267,8 +264,6 @@ public enum StateKind {
   // expr <...>
   //     ^
   //   (state done)
-  //
-  // Not ported yet: `where`, which skips the rest of the expression as UnportedExpr.
   ExprLoop,
 
   // Completes an ExprLoop pass by adding an infix operator, then goes back
@@ -932,6 +927,128 @@ public enum StateKind {
   PatternListFinishAsTuple,
   PatternListFinishAsExplicit,
   PatternListFinishAsImplicit,
+
+
+  // ---- If expressions (handle_if_expr.cpp) ----
+
+  // Completes the condition of an `if` expression and handles the `then` token.
+  //
+  // if expr then <...>
+  //         ^~~~
+  //   1. Expr
+  //   2. IfExprFinishThen
+  //
+  // if expr <???>
+  //        ^
+  //  (state done)
+  IfExprFinishCondition,
+
+  // Completes the first alternative in an `if` expression and handles the `else`
+  // token.
+  //
+  // if expr then expr else <...>
+  //                   ^~~~
+  //   1. Expr
+  //   2. IfExprFinishElse
+  //
+  // if expr then expr <???>
+  //                  ^
+  //  (state done)
+  IfExprFinishThen,
+
+  // Completes the second alternative in an `if` expression.
+  //
+  // if expr then expr else expr
+  //                            ^
+  //  (state done)
+  IfExprFinishElse,
+
+  // Completes an IfExpr.
+  //
+  // if expr then expr else expr
+  //                            ^
+  // if <???>
+  //         ^
+  //   (state done)
+  IfExprFinish,
+
+
+  // ---- Where expressions (handle_requirement.cpp) ----
+
+  // Handles the beginning of a requirement expression after a `where` operator in
+  // an expression.
+  // TODO: Also a `require` declaration?
+  //
+  // expr where .designator = <...>
+  //            ^~~~~~~~~~~~~
+  //   1. Expr
+  //   2. RequirementOperatorFinish
+  // expr where <...>
+  //           ^
+  //   1. Expr
+  //   2. RequirementOperator
+  RequirementBegin,
+
+  // Handles a requirement operator in a `where` expression.
+  //
+  // expr where expr impls <...>
+  //                 ^~~~
+  // expr where expr = <...>
+  //                 ^
+  // expr where expr == <...>
+  //                 ^~
+  //   1. Expr
+  //   2. RequirementOperatorFinish
+  RequirementOperator,
+
+  // Finishes a requirement operator in a `where` expression.
+  //
+  // expr where expr impls expr
+  //                           ^
+  // expr where expr = expr
+  //                       ^
+  // expr where expr == expr
+  //                        ^
+  //   (state done)
+  // expr where expr impls expr and
+  //                            ^~~
+  // expr where expr = expr and
+  //                        ^~~
+  // expr where expr == expr and
+  //                         ^~~
+  //   1. RequirementBegin
+  RequirementOperatorFinish,
+
+  // Finishes an `where` expression.
+  //
+  // expr where requirement
+  //                       ^
+  //   (state done)
+  WhereFinish,
+
+
+  // ---- Where assignments (handle_where.cpp) ----
+
+  // Handles a `where` assignment decl after the introducer.
+  //
+  // where <identifier> = <...>
+  //       ^~~~~~~~~~~~~~
+  //   1. Expr
+  //   2. WhereAssignmentDecl
+  //
+  // where <???> ;
+  //       ^~~~~~~
+  //   (state done)
+  WhereAssignment,
+
+  // Handles the end of a `where` assignment decl.
+  //
+  // where <...> ;
+  //             ^
+  // where <???> ;
+  //       ^~~~~~~
+  //   (state done)
+  WhereAssignmentDecl,
 
 
   // ---- Functions (handle_function.cpp) ----

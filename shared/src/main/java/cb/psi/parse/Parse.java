@@ -141,6 +141,16 @@ public final class Parse {
         case PatternListFinishAsTuple -> HandlePatternList.handlePatternListFinishAsTuple(context);
         case PatternListFinishAsExplicit -> HandlePatternList.handlePatternListFinishAsExplicit(context);
         case PatternListFinishAsImplicit -> HandlePatternList.handlePatternListFinishAsImplicit(context);
+        case IfExprFinishCondition -> HandleIfExpr.handleIfExprFinishCondition(context);
+        case IfExprFinishThen -> HandleIfExpr.handleIfExprFinishThen(context);
+        case IfExprFinishElse -> HandleIfExpr.handleIfExprFinishElse(context);
+        case IfExprFinish -> HandleIfExpr.handleIfExprFinish(context);
+        case RequirementBegin -> HandleRequirement.handleRequirementBegin(context);
+        case RequirementOperator -> HandleRequirement.handleRequirementOperator(context);
+        case RequirementOperatorFinish -> HandleRequirement.handleRequirementOperatorFinish(context);
+        case WhereFinish -> HandleRequirement.handleWhereFinish(context);
+        case WhereAssignment -> HandleWhere.handleWhereAssignment(context);
+        case WhereAssignmentDecl -> HandleWhere.handleWhereAssignmentDecl(context);
         case FunctionIntroducer -> HandleFunction.handleFunctionIntroducer(context);
         case FunctionAfterParams -> HandleFunction.handleFunctionAfterParams(context);
         case ReturnTypeOrFormExpr -> HandleFunction.handleReturnTypeOrFormExpr(context);
