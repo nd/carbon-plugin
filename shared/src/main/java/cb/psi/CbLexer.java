@@ -8,7 +8,6 @@ import org.jetbrains.annotations.Nullable;
 
 public class CbLexer extends LexerBase {
 
-  private static final boolean[] empty = new boolean[256];
   private static final boolean[] validBin = new boolean[256];
   private static final boolean[] validDec = new boolean[256];
   private static final boolean[] validHex = new boolean[256];
@@ -125,26 +124,44 @@ public class CbLexer extends LexerBase {
     }
   }
 
+  /**
+   * When a numeric literal immediately follows a `.` or `->` token, with no intervening whitespace, a
+   * real literal is never formed: `t.0.1` is `t . 0 . 1`. Carbon: Lexer::CanFormRealLiteral.
+   * <p>
+   * Carbon checks the previous token's kind. Here the characters before the literal are checked, as
+   * the lexer keeps no state across tokens: a `.` which isn't the end of a `...`, or `->`.
+   */
+  private boolean canFormRealLiteral() {
+    int start = myTokenStart;
+    if (start < 1) {
+      return true;
+    }
+    char prev = myBuffer.charAt(start - 1);
+    char prev2 = start >= 2 ? myBuffer.charAt(start - 2) : 0;
+    if (prev == '.') {
+      return prev2 == '.';
+    }
+    return !(prev == '>' && prev2 == '-');
+  }
+
   private void readNumber() {
     myTokenStart = myOffset;
     myToken = CbToken.Number;
     char c = myBuffer.charAt(myOffset++);
-    boolean[] valid = empty;
+    boolean[] valid;
     char exponent = 0;
-    boolean allowReal = true;
-    if (c == '0' && myOffset < myEndOffset) {
-      char base = myBuffer.charAt(myOffset);
-      if (base == 'b') {
-        valid = validBin;
-        allowReal = false;
-        myOffset++;
-      }
-      if (base == 'x') {
-        valid = validHex;
-        exponent = 'p';
-        myOffset++;
-      }
+    boolean allowReal = canFormRealLiteral();
+    char base = c == '0' && myOffset < myEndOffset ? myBuffer.charAt(myOffset) : 0;
+    if (base == 'b') {
+      valid = validBin;
+      allowReal = false;
+      myOffset++;
+    } else if (base == 'x') {
+      valid = validHex;
+      exponent = 'p';
+      myOffset++;
     } else {
+      // Decimal, including a literal starting with `0`, such as `0` or `0.5`.
       valid = validDec;
       exponent = 'e';
     }
