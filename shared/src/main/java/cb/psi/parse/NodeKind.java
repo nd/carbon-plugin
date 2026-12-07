@@ -46,10 +46,10 @@ public final class NodeKind extends IElementType {
   public static final NodeKind UnportedDecl = new NodeKind("UnportedDecl");
 
   /**
-   * A parameter list, `[...]` or `(...)`, which is skipped as a group because patterns aren't ported
-   * yet. Stands for Carbon's ImplicitParamList or ExplicitParamList. Removed once patterns are ported.
+   * A struct pattern, `{...}`, which is skipped as a group because struct patterns aren't ported yet.
+   * Stands for Carbon's StructPattern. Removed once they are ported.
    */
-  public static final NodeKind UnportedParamList = new NodeKind("UnportedParamList");
+  public static final NodeKind UnportedPattern = new NodeKind("UnportedPattern");
 
   /**
    * An expression, or the rest of one, which is skipped because its syntax isn't ported yet. Stands
@@ -210,6 +210,85 @@ public final class NodeKind extends IElementType {
   public static final NodeKind ShortCircuitOperatorOr = new NodeKind("ShortCircuitOperatorOr");
   /** `unsafe` before an operator, `a unsafe as T`: the first operand and the `unsafe`. */
   public static final NodeKind UnsafeModifier = new NodeKind("UnsafeModifier");
+
+  // ---- Patterns ----
+
+  // Binding names.
+  /** `self` as a binding name. */
+  public static final NodeKind SelfValueName = new NodeKind("SelfValueName");
+  /** `_` as a binding name. */
+  public static final NodeKind UnderscoreName = new NodeKind("UnderscoreName");
+  /** `template` and the binding name, `template T`. */
+  public static final NodeKind TemplateBindingName = new NodeKind("TemplateBindingName");
+  /** `ref` and the binding name, `ref x`. */
+  public static final NodeKind RefBindingName = new NodeKind("RefBindingName");
+  /** `runtime` and the binding name, `runtime x`. */
+  public static final NodeKind RuntimeBindingName = new NodeKind("RuntimeBindingName");
+
+  // Binding patterns: the name, the type start (`:`, `:!` or `:?`) and the type.
+  /** The `:` before the type of a runtime or form binding. */
+  public static final NodeKind BindingPatternTypeStart = new NodeKind("BindingPatternTypeStart");
+  /** The `:` before the type of a compile-time binding. */
+  public static final NodeKind CompileTimeBindingPatternTypeStart = new NodeKind("CompileTimeBindingPatternTypeStart");
+  /** `x: T`, a runtime binding. */
+  public static final NodeKind LetBindingPattern = new NodeKind("LetBindingPattern");
+  /** `x: T` inside a `var` pattern. */
+  public static final NodeKind VarBindingPattern = new NodeKind("VarBindingPattern");
+  /** `T: type` where it's generic by context, or `generic T: type`. */
+  public static final NodeKind CompileTimeBindingPattern = new NodeKind("CompileTimeBindingPattern");
+  /** `x:? T`, a form binding. */
+  public static final NodeKind FormBindingPattern = new NodeKind("FormBindingPattern");
+  /** `self` without a type. */
+  public static final NodeKind SelfBindingPattern = new NodeKind("SelfBindingPattern");
+  public static final NodeKind StructPatternFieldLetBindingPattern = new NodeKind("StructPatternFieldLetBindingPattern");
+  public static final NodeKind StructPatternFieldVarBindingPattern = new NodeKind("StructPatternFieldVarBindingPattern");
+
+  // Pattern modifiers.
+  /** `var` and the pattern after it, inside a pattern; or the pattern of a `var` declaration. */
+  public static final NodeKind VariablePattern = new NodeKind("VariablePattern");
+  /** `unused` and the pattern after it. */
+  public static final NodeKind UnusedPattern = new NodeKind("UnusedPattern");
+
+  // Pattern lists.
+  /** The `(` of a tuple pattern or parenthesized pattern. */
+  public static final NodeKind TuplePatternStart = new NodeKind("TuplePatternStart");
+  /** A `,` in a pattern list. */
+  public static final NodeKind PatternListComma = new NodeKind("PatternListComma");
+  /** `(a: i32, b: i32)`: the TuplePatternStart, the elements and commas, and the `)`. */
+  public static final NodeKind TuplePattern = new NodeKind("TuplePattern");
+  /** `(a: i32)`: the TuplePatternStart, the pattern and the `)`. */
+  public static final NodeKind ParenPattern = new NodeKind("ParenPattern");
+  /** The `(` of explicit parameters. */
+  public static final NodeKind ExplicitParamListStart = new NodeKind("ExplicitParamListStart");
+  /** `(x: i32)`: explicit parameters. */
+  public static final NodeKind ExplicitParamList = new NodeKind("ExplicitParamList");
+  /** The `[` of implicit parameters. */
+  public static final NodeKind ImplicitParamListStart = new NodeKind("ImplicitParamListStart");
+  /** `[T:! type]`: implicit (deduced) parameters. */
+  public static final NodeKind ImplicitParamList = new NodeKind("ImplicitParamList");
+  /** The `=` before a default value. */
+  public static final NodeKind DefaultValueExprStart = new NodeKind("DefaultValueExprStart");
+  /** `_` as a default value: unspecified. */
+  public static final NodeKind DefaultValueUnspecified = new NodeKind("DefaultValueUnspecified");
+  /** A pattern with a default value, `x: i32 = 0`: the pattern, the DefaultValueExprStart and the value. */
+  public static final NodeKind DefaultValuePattern = new NodeKind("DefaultValuePattern");
+
+  // ---- Let and var ----
+  public static final NodeKind LetIntroducer = new NodeKind("LetIntroducer");
+  /** The `=` of a `let`. */
+  public static final NodeKind LetInitializer = new NodeKind("LetInitializer");
+  public static final NodeKind LetDecl = new NodeKind("LetDecl");
+  public static final NodeKind VariableIntroducer = new NodeKind("VariableIntroducer");
+  /** The `=` of a `var`. */
+  public static final NodeKind VariableInitializer = new NodeKind("VariableInitializer");
+  public static final NodeKind VariableDecl = new NodeKind("VariableDecl");
+  /** `let` in an interface. */
+  public static final NodeKind AssociatedConstantIntroducer = new NodeKind("AssociatedConstantIntroducer");
+  /** `N: T` of an associated constant: the name, the `:` and the type. */
+  public static final NodeKind AssociatedConstantNameAndType = new NodeKind("AssociatedConstantNameAndType");
+  /** The `=` of an associated constant's default value. */
+  public static final NodeKind AssociatedConstantInitializer = new NodeKind("AssociatedConstantInitializer");
+  public static final NodeKind AssociatedConstantDecl = new NodeKind("AssociatedConstantDecl");
 
   // ---- Alias ----
   public static final NodeKind AliasIntroducer = new NodeKind("AliasIntroducer");

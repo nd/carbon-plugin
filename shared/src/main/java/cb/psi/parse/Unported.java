@@ -36,23 +36,26 @@ final class Unported {
    * Skips the rest of an expression whose syntax isn't ported, starting at the current token, which
    * is always skipped. The caller adds the UnportedExpr node around it.
    * <p>
-   * The expression ends before a {@code ;}, a {@code ,}, an unmatched closing bracket, a token which
+   * The expression ends before a {@code ;}, a {@code ,}, a {@code =} unless {@code equalContinues}
+   * (it isn't an expression operator, and starts the initializer of a {@code let} or {@code var}; but
+   * it is part of a {@code where} requirement), an unmatched closing bracket, a token which
    * can only start a declaration, or a line which doesn't continue the line of the expression's
    * {@code root} token (see {@link Context#positionContinues}). Bracket groups are skipped as a whole.
    */
-  static void skipRestOfExpr(@NotNull Context context, int root) {
+  static void skipRestOfExpr(@NotNull Context context, int root, boolean equalContinues) {
     do {
       if (!context.skipMatchingGroup()) {
         context.consume();
       }
     }
-    while (!endsExpr(context.positionKind()) && context.positionContinues(root));
+    while (!endsExpr(context.positionKind(), equalContinues) && context.positionContinues(root));
   }
 
-  private static boolean endsExpr(@Nullable IElementType kind) {
+  private static boolean endsExpr(@Nullable IElementType kind, boolean equalContinues) {
     return kind == null ||
            kind == CbToken.Semi ||
            kind == CbToken.Comma ||
+           (kind == CbToken.Equal && !equalContinues) ||
            kind == CbToken.CloseParen ||
            kind == CbToken.CloseSquareBracket ||
            kind == CbToken.CloseCurlyBrace ||
@@ -60,14 +63,13 @@ final class Unported {
   }
 
   /**
-   * Skips a parameter list, {@code [...]} or {@code (...)}, as one group. Stands for Carbon's
-   * HandlePatternListAsImplicit and HandlePatternListAsExplicit.
+   * Skips a struct pattern, {@code {...}}, as one group. Stands for Carbon's HandlePatternListAsStruct.
+   * The state's subtree start is at the {@code {}.
    */
-  static void handleUnportedPatternList(@NotNull Context context) {
-    context.popAndDiscardState();
-    PsiBuilder.Marker list = context.builder().mark();
+  static void handleUnportedStructPattern(@NotNull Context context) {
+    Context.State state = context.popState();
     boolean skipped = context.skipMatchingGroup();
-    assert skipped : "a pattern list starts at an opening bracket";
-    list.done(NodeKind.UnportedParamList);
+    assert skipped : "a struct pattern starts at an opening bracket";
+    context.addNode(state, NodeKind.UnportedPattern);
   }
 }

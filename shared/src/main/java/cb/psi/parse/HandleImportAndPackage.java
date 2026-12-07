@@ -132,7 +132,7 @@ final class HandleImportAndPackage {
 
     context.pushState(state, StateKind.ExportNameFinish);
     // Carbon passes BindingContext::CompileTimeEntityParam, which only matters for parameter lists.
-    context.pushState(StateKind.DeclNameAndParams, state.token());
+    context.pushState(StateKind.DeclNameAndParams, state.token(), Context.BindingContext.CompileTimeEntityParam);
   }
 
   static void handleExportNameFinish(@NotNull Context context) {

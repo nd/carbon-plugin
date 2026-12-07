@@ -15,7 +15,7 @@ final class HandleNamespace {
     Context.State state = context.popState();
     context.pushState(state, StateKind.NamespaceFinish);
     // Carbon passes BindingContext::CompileTimeEntityParam, which only matters for parameter lists.
-    context.pushState(StateKind.DeclNameAndParams, state.token());
+    context.pushState(StateKind.DeclNameAndParams, state.token(), Context.BindingContext.CompileTimeEntityParam);
   }
 
   static void handleNamespaceFinish(@NotNull Context context) {

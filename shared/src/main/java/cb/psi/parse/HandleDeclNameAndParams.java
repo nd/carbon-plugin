@@ -8,10 +8,6 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Port of carbon-lang/toolchain/parse/handle_decl_name_and_params.cpp.
  * <p>
- * Not ported: binding contexts (Carbon's {@code BindingContext} and ExplicitParamListContext), which
- * only affect parameter lists. Parameter lists themselves are skipped by
- * {@link Unported#handleUnportedPatternList}.
- * <p>
  * Node structure: Carbon adds a name qualifier after the name, bracketed by the name node. In PSI
  * the qualifier is a marker which {@link PsiBuilder.Marker#precede() precedes} the finished name
  * marker, so the qualifier encloses the name, any parameters and the {@code .}.
@@ -19,6 +15,34 @@ import org.jetbrains.annotations.NotNull;
 final class HandleDeclNameAndParams {
 
   private HandleDeclNameAndParams() {
+  }
+
+  // Determines the binding context for an explicit `()` parameter list beginning
+  // at the current position. A list that is a name qualifier (its matched `)` is
+  // immediately followed by `.`) names a compile-time entity, so its parameters
+  // use the compile-time-entity context; otherwise the list uses the enclosing
+  // declaration's default `decl_context`.
+  //
+  // IDE-specific: Carbon jumps to the matched `)`; here the group is skipped and rolled back.
+  private static @NotNull Context.BindingContext explicitParamListContext(@NotNull Context context,
+                                                                          @NotNull Context.BindingContext declContext) {
+    // A compile-time entity's parameters are compile-time whether or not this
+    // list is a name qualifier, so there is no need to look ahead for the `.`.
+    if (declContext == Context.BindingContext.CompileTimeEntityParam) {
+      return declContext;
+    }
+    PsiBuilder.Marker probe = context.builder().mark();
+    context.skipMatchingGroup();
+    boolean period = context.positionIs(CbToken.Period);
+    probe.rollbackTo();
+    return period ? Context.BindingContext.CompileTimeEntityParam : declContext;
+  }
+
+  /** Pushes a parameter list state, with an open marker at the opening bracket. */
+  private static void pushParamList(@NotNull Context context, @NotNull StateKind kind,
+                                    @NotNull Context.BindingContext bindingContext) {
+    context.pushStateForPattern(kind, Context.PatternFlags.DEFAULT.withBindingContext(bindingContext),
+                                PrecedenceGroup.forTopLevelExpr(), /*subtreeStart=*/true);
   }
 
   // Carbon: HandleName.
@@ -35,9 +59,9 @@ final class HandleDeclNameAndParams {
       PsiBuilder.Marker qualifier = nameStart.precede();
       context.consume();
       qualifier.done(notBeforeParamsQualifierKind);
-      // Carbon carries the declaration's binding context across the qualified name, so the final
-      // parameter list uses the declaration's default phase.
-      context.pushState(StateKind.DeclNameAndParams);
+      // Carry the declaration's binding context across the qualified name so
+      // the final parameter list uses the declaration's default phase.
+      context.pushState(StateKind.DeclNameAndParams, context.position(), state.bindingContext());
     }
     else if (kind == CbToken.OpenSquareBracket) {
       nameStart.done(beforeParamsKind);
@@ -45,12 +69,12 @@ final class HandleDeclNameAndParams {
       // bracketed by. PSI needs that qualifier opened before the name, so it is opened now and
       // dropped in DeclNameAndParamsAfterParams if no `.` follows.
       context.pushState(state.withKind(StateKind.DeclNameAndParamsAfterImplicit).withSubtreeStart(nameStart.precede()));
-      context.pushState(StateKind.PatternListAsImplicit);
+      pushParamList(context, StateKind.PatternListAsImplicit, Context.BindingContext.DeducedParam);
     }
     else if (kind == CbToken.OpenParen) {
       nameStart.done(beforeParamsKind);
       context.pushState(state.withKind(StateKind.DeclNameAndParamsAfterParams).withSubtreeStart(nameStart.precede()));
-      context.pushState(StateKind.PatternListAsExplicit);
+      pushParamList(context, StateKind.PatternListAsExplicit, explicitParamListContext(context, state.bindingContext()));
     }
     else if (kind == CbToken.MinusGreater || kind == CbToken.MinusGreaterQuestion) {
       nameStart.done(beforeParamsKind);
@@ -127,7 +151,7 @@ final class HandleDeclNameAndParams {
       return;
     }
 
-    context.pushState(StateKind.PatternListAsExplicit);
+    pushParamList(context, StateKind.PatternListAsExplicit, explicitParamListContext(context, state.bindingContext()));
   }
 
   static void handleDeclNameAndParamsAfterParams(@NotNull Context context) {
@@ -137,7 +161,7 @@ final class HandleDeclNameAndParams {
 
     if (context.consumeIf(CbToken.Period)) {
       qualifier.done(NodeKind.IdentifierNameQualifierWithParams);
-      context.pushState(StateKind.DeclNameAndParams);
+      context.pushState(StateKind.DeclNameAndParams, context.position(), state.bindingContext());
     }
     else {
       // Not a qualifier after all.

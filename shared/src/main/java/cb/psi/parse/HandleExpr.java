@@ -26,7 +26,8 @@ import org.jetbrains.annotations.Nullable;
  * The loop states keep an open marker at the start of the expression, which the next node closes
  * around the nodes added so far: see {@link Context#wrapPrecedingNodes}.
  * <p>
- * Not ported yet: {@code if}, {@code where}, {@code array}, {@code form}, {@code typeof} and lambdas.
+ * Not ported yet: {@code if}, {@code where}, {@code array}, {@code form}, {@code typeof} and lambdas,
+ * which are skipped as UnportedExpr.
  */
 final class HandleExpr {
 
@@ -126,12 +127,18 @@ final class HandleExpr {
       return;
     }
 
-    if (Unported.UNPORTED_EXPR_STARTS.contains(tokenKind)) {
+    // Carbon: the `Fn` case, a lambda, which isn't ported yet.
+    //
+    // IDE-specific: `fn` is a lambda only if it continues the line of the token before it. While
+    // typing, a `fn` which starts a new line is more likely to start the next declaration, and is a
+    // missing expression below.
+    boolean lambda = tokenKind == CbToken.Fn && context.positionContinues(context.previousToken());
+    if (lambda || Unported.UNPORTED_EXPR_STARTS.contains(tokenKind)) {
       // Not ported yet: the rest of the expression is skipped. Carbon pushes the loop state after a
       // primary expression with its own states, so it's pushed here too; it finds the end of the
       // expression.
       PsiBuilder.Marker unported = context.builder().mark();
-      Unported.skipRestOfExpr(context, context.position());
+      Unported.skipRestOfExpr(context, context.position(), /*equalContinues=*/false);
       unported.done(NodeKind.UnportedExpr);
       context.pushState(state);
       return;
@@ -139,12 +146,11 @@ final class HandleExpr {
 
     // Carbon: the `default` case. Carbon diagnoses it unless the lexer already did (an Error token).
     //
-    // Carbon also reports "expected pattern" in a pattern, and puts the error at the token when the
-    // expression starts a statement. There are no patterns or statements yet.
-    //
-    // IDE-specific: `fn` starts a lambda in Carbon. Lambdas aren't ported, and while typing, `fn` is
-    // more likely to start the next declaration, so here it is a missing expression.
-    context.errorAfterPreviousToken("expected expression");
+    // Not ported yet: Carbon puts the error at the token when the expression starts a statement.
+    // There are no statements yet.
+    boolean inPattern = context.stateKindFromTop(0) == StateKind.ExprLoop &&
+                        context.stateKindFromTop(1) == StateKind.ExprPattern;
+    context.errorAfterPreviousToken(inPattern ? "expected pattern" : "expected expression");
 
     // Add a node to keep the parse tree balanced.
     context.addInvalidParse();
@@ -351,7 +357,7 @@ final class HandleExpr {
       // Carbon: add a WhereOperand node, and push WhereFinish and RequirementBegin. Not ported yet: the
       // rest of the expression is skipped, and closes the marker as UnportedExpr around the expression
       // parsed so far.
-      Unported.skipRestOfExpr(context, context.position());
+      Unported.skipRestOfExpr(context, context.position(), /*equalContinues=*/true);
       context.addNode(state, NodeKind.UnportedExpr);
       if (state.hasError()) {
         context.returnErrorOnState();

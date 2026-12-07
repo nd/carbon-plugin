@@ -1,7 +1,7 @@
 namespace Foo;
 namespace Foo.Bar.Baz;
 private namespace Foo;
-namespace Foo[T:! type](x: T).Bar;
+namespace Foo[T: type](x: T).Bar;
 namespace Foo.;
 namespace fn;
 namespace 123

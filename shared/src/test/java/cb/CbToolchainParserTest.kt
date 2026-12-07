@@ -29,7 +29,7 @@ import java.io.File
  * themselves. And they must still differ: an entry which no longer differs fails the test, so the
  * list can't go stale.
  *
- * A node for unported syntax (`UnportedDecl`, `UnportedParamList`, `UnportedExpr`) matches any node at
+ * A node for unported syntax (`UnportedDecl`, `UnportedPattern`, `UnportedExpr`) matches any node at
  * its position.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
@@ -49,6 +49,36 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   fun testClass() = checkDirectory("class")
   fun testInterface() = checkDirectory("generics/interface")
   fun testNamedConstraint() = checkDirectory("generics/named_constraint")
+  fun testLet() = checkDirectory("let")
+  fun testVar() = checkDirectory("var")
+  fun testStruct() = checkDirectory("struct")
+  fun testTuple() = checkDirectory("tuple")
+  fun testTupleAccess() = checkDirectory("tuple/access")
+  fun testBasics() = checkDirectory("basics")
+  fun testPointer() = checkDirectory("pointer")
+  fun testAuto() = checkDirectory("auto")
+  fun testGenericsDeducedParams() = checkDirectory("generics/deduced_params")
+  fun testGenericsGenericParams() = checkDirectory("generics/generic_params")
+  fun testGenericsParams() = checkDirectory("generics/params")
+  fun testOperators() = checkDirectory("operators")
+  fun testMemberAccess() = checkDirectory("member_access")
+  fun testIndex() = checkDirectory("index")
+  fun testPackageExpr() = checkDirectory("package_expr")
+  fun testArray() = checkDirectory("array")
+  fun testTypeof() = checkDirectory("typeof")
+  fun testWhereExpr() = checkDirectory("where_expr")
+  fun testIfExpr() = checkDirectory("if_expr")
+  fun testVariadics() = checkDirectory("variadics")
+  fun testChoice() = checkDirectory("choice")
+  fun testFunction() = checkDirectory("function")
+  fun testFor() = checkDirectory("for")
+  fun testMatch() = checkDirectory("match")
+  fun testReturn() = checkDirectory("return")
+  fun testWhile() = checkDirectory("while")
+  fun testLambda() = checkDirectory("lambda")
+  fun testObserve() = checkDirectory("observe")
+  fun testWhereAssignment() = checkDirectory("where_assignment")
+  fun testIf() = checkDirectory("if")
 
   private class Node(val kind: String, val children: List<Node>)
 
@@ -211,7 +241,7 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
 
   /**
    * Renders both trees, walking them side by side. Where the plugin has a node for unported syntax
-   * (`UnportedDecl`, `UnportedParamList`), the expected node at the same position is rendered with
+   * (`UnportedDecl`, `UnportedPattern`), the expected node at the same position is rendered with
    * the same name and without children, so it doesn't show as a difference.
    */
   private fun renderPair(expected: List<Node>, actual: List<Node>, topLevelOnly: Boolean): Pair<String, String> {
@@ -289,11 +319,12 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       "packages/package/fail_in_nested_scope.carbon" to inside(PLACEMENT_NOT_PORTED),
       // Carbon's test says "We should resume parsing here after the previous error": the IDE does.
       "class/fail_base.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
+      "basics/fail_missing_token_locations.carbon / fail_semi_before_comment.carbon" to atTopLevel(NO_SKIP_INTO_NEXT_LINE),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
-    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedParamList.debugName, NodeKind.UnportedExpr.debugName)
+    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedPattern.debugName, NodeKind.UnportedExpr.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }
 }

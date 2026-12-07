@@ -14,7 +14,7 @@ final class HandleType {
     Context.State state = context.popState();
     context.pushState(state, afterParamsStateKind);
     // Carbon passes BindingContext::CompileTimeEntityParam, which only matters for parameter lists.
-    context.pushState(StateKind.DeclNameAndParams, state.token());
+    context.pushState(StateKind.DeclNameAndParams, state.token(), Context.BindingContext.CompileTimeEntityParam);
   }
 
   static void handleTypeAfterIntroducerAsClass(@NotNull Context context) {

@@ -16,7 +16,7 @@ final class HandleAlias {
 
     context.pushState(state, StateKind.AliasAfterName);
     // Carbon passes BindingContext::CompileTimeEntityParam, which only matters for parameter lists.
-    context.pushState(StateKind.DeclNameAndParams, state.token());
+    context.pushState(StateKind.DeclNameAndParams, state.token(), Context.BindingContext.CompileTimeEntityParam);
   }
 
   static void handleAliasAfterName(@NotNull Context context) {

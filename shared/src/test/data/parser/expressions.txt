@@ -644,12 +644,9 @@ FILE
     PsiWhiteSpace(' ')
     CbPsiElement(AliasInitializer)
       PsiElement(Equal)('=')
-    PsiErrorElement:expected expression
-      <empty list>
-    CbPsiElement(InvalidParse)
-      <empty list>
     PsiWhiteSpace(' ')
-    PsiElement(Fn)('fn')
+    CbPsiElement(UnportedExpr)
+      PsiElement(Fn)('fn')
     PsiElement(Semi)(';')
   PsiWhiteSpace('\n')
   CbPsiElement(Alias)

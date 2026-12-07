@@ -4,7 +4,7 @@ class C {
   class Inner {}
 }
 interface I {
-  let T:! type;
+  let T: type;
   var x: i32;
 }
 constraint X {}

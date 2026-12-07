@@ -51,17 +51,46 @@ public final class Context {
    *                     a lower precedence end the expression.
    * @param lhsPrecedence the precedence of the operator whose expression is the left-hand side of the
    *                     next operator.
+   * @param pattern      Carbon's pattern fields: in_var_pattern, in_unused_pattern,
+   *                     in_field_shorthand_pattern and binding_context.
    */
   public record State(@NotNull StateKind kind, boolean hasError, int token, @Nullable PsiBuilder.Marker subtreeStart,
-                      @NotNull PrecedenceGroup ambientPrecedence, @NotNull PrecedenceGroup lhsPrecedence) {
+                      @NotNull PrecedenceGroup ambientPrecedence, @NotNull PrecedenceGroup lhsPrecedence,
+                      @NotNull PatternFlags pattern) {
 
-    /** A state with Carbon's default precedences. */
+    /** A state with Carbon's default precedences and pattern fields. */
     public State(@NotNull StateKind kind, boolean hasError, int token, @Nullable PsiBuilder.Marker subtreeStart) {
-      this(kind, hasError, token, subtreeStart, PrecedenceGroup.forTopLevelExpr(), PrecedenceGroup.forTopLevelExpr());
+      this(kind, hasError, token, subtreeStart, PrecedenceGroup.forTopLevelExpr(), PrecedenceGroup.forTopLevelExpr(),
+           PatternFlags.DEFAULT);
+    }
+
+    public State(@NotNull StateKind kind, boolean hasError, int token, @Nullable PsiBuilder.Marker subtreeStart,
+                 @NotNull PrecedenceGroup ambientPrecedence, @NotNull PrecedenceGroup lhsPrecedence) {
+      this(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence, PatternFlags.DEFAULT);
+    }
+
+    /** Set when parsing a pattern inside a `var`. */
+    public boolean inVarPattern() {
+      return pattern.inVarPattern();
+    }
+
+    /** Set when parsing a pattern inside `unused`. */
+    public boolean inUnusedPattern() {
+      return pattern.inUnusedPattern();
+    }
+
+    /** Set when parsing a shorthand field of a struct pattern, `{a: i32}`. */
+    public boolean inFieldShorthandPattern() {
+      return pattern.inFieldShorthandPattern();
+    }
+
+    /** The context which decides the default phase of a `:` binding. */
+    public @NotNull BindingContext bindingContext() {
+      return pattern.bindingContext();
     }
 
     public @NotNull State withKind(@NotNull StateKind kind) {
-      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence);
+      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence, pattern);
     }
 
     public @NotNull State withError() {
@@ -69,24 +98,61 @@ public final class Context {
     }
 
     public @NotNull State withHasError(boolean hasError) {
-      return hasError == this.hasError ? this : new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence);
+      return hasError == this.hasError ? this : new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence, pattern);
     }
 
     public @NotNull State withToken(int token) {
-      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence);
+      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence, pattern);
     }
 
-    public @NotNull State withSubtreeStart(@NotNull PsiBuilder.Marker subtreeStart) {
-      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence);
+    public @NotNull State withSubtreeStart(@Nullable PsiBuilder.Marker subtreeStart) {
+      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence, pattern);
     }
 
     public @NotNull State withLhsPrecedence(@NotNull PrecedenceGroup lhsPrecedence) {
-      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence);
+      return new State(kind, hasError, token, subtreeStart, ambientPrecedence, lhsPrecedence, pattern);
     }
 
     @Override
     public String toString() {
       return kind + " @" + token + " hasError=" + hasError;
+    }
+  }
+
+  /** The context of a binding pattern, which decides whether a `:` binding is generic by default. */
+  public enum BindingContext {
+    // An explicit `()` parameter of a function, or a local binding
+    // (`let`/`var`/`for`/`match`). Runtime by default.
+    ExplicitParam,
+    // A deduced `[]` parameter, whether of a function, a compile-time entity, or
+    // an `impl`'s `forall`. Checked generic by default.
+    DeducedParam,
+    // An explicit `()` parameter of a compile-time entity (such as a `class`), or
+    // of a parameterized name qualifier. Checked generic by default.
+    CompileTimeEntityParam,
+  }
+
+  /**
+   * Carbon's pattern fields of a state, grouped so that copying a state doesn't list them one by one.
+   */
+  public record PatternFlags(boolean inVarPattern, boolean inUnusedPattern, boolean inFieldShorthandPattern,
+                             @NotNull BindingContext bindingContext) {
+    public static final PatternFlags DEFAULT = new PatternFlags(false, false, false, BindingContext.ExplicitParam);
+
+    public @NotNull PatternFlags withInVarPattern(boolean value) {
+      return new PatternFlags(value, inUnusedPattern, inFieldShorthandPattern, bindingContext);
+    }
+
+    public @NotNull PatternFlags withInUnusedPattern(boolean value) {
+      return new PatternFlags(inVarPattern, value, inFieldShorthandPattern, bindingContext);
+    }
+
+    public @NotNull PatternFlags withInFieldShorthandPattern(boolean value) {
+      return new PatternFlags(inVarPattern, inUnusedPattern, value, bindingContext);
+    }
+
+    public @NotNull PatternFlags withBindingContext(@NotNull BindingContext value) {
+      return new PatternFlags(inVarPattern, inUnusedPattern, inFieldShorthandPattern, value);
     }
   }
 
@@ -185,6 +251,34 @@ public final class Context {
     start.drop();
   }
 
+  /**
+   * Pushes a new state with a specific token and binding context. Used when starting a parameter list
+   * whose bindings have a non-default phase, or when carrying a declaration's binding context across a
+   * qualified name. Carbon: PushState(kind, token, binding_context).
+   */
+  public void pushState(@NotNull StateKind kind, int token, @NotNull BindingContext bindingContext) {
+    myStateStack.add(new State(kind, false, token, null, PrecedenceGroup.forTopLevelExpr(),
+                               PrecedenceGroup.forTopLevelExpr(), PatternFlags.DEFAULT.withBindingContext(bindingContext)));
+  }
+
+  /**
+   * Pushes a new state for handling a pattern. Carbon: PushStateForPattern.
+   * <p>
+   * IDE-specific: with {@code subtreeStart}, the state gets an open marker at the current position, for
+   * a pattern state which adds a node around the pattern.
+   */
+  public void pushStateForPattern(@NotNull StateKind kind, @NotNull PatternFlags pattern,
+                                  @NotNull PrecedenceGroup precedence, boolean subtreeStart) {
+    myStateStack.add(new State(kind, false, position(), subtreeStart ? myBuilder.mark() : null, precedence,
+                               PrecedenceGroup.forTopLevelExpr(), pattern));
+  }
+
+  /** The kind of the state {@code depth} states below the top of the stack; 0 is the top. */
+  public @Nullable StateKind stateKindFromTop(int depth) {
+    int i = myStateStack.size() - 1 - depth;
+    return i >= 0 ? myStateStack.get(i).kind() : null;
+  }
+
   /** Pushes a state which was previously popped, e.g. to retain its token and error flag. */
   public void pushState(@NotNull State state) {
     myStateStack.add(state);
@@ -267,6 +361,32 @@ public final class Context {
     placeholder.doneBefore(kind, end);
     end.drop();
     return outer;
+  }
+
+  /**
+   * IDE-specific: if the current token has the given kind, consumes it and returns an open marker
+   * before it, which the caller later closes or drops. The marker lets the caller add a node around
+   * the token and what follows, or report an error at the token after it was consumed (see
+   * {@link #errorBefore}). Returns null otherwise.
+   */
+  public @Nullable PsiBuilder.Marker markAndConsumeIf(@NotNull IElementType kind) {
+    if (!positionIs(kind)) {
+      return null;
+    }
+    PsiBuilder.Marker marker = myBuilder.mark();
+    consume();
+    return marker;
+  }
+
+  /**
+   * IDE-specific: reports an error at an earlier token, before which {@code tokenMarker} is open. The
+   * error is an empty error element right before the token, like {@link #errorAtPosition}. Carbon
+   * can emit a diagnostic at any token.
+   */
+  public void errorBefore(@NotNull PsiBuilder.Marker tokenMarker, @NotNull String message) {
+    PsiBuilder.Marker error = tokenMarker.precede();
+    error.errorBefore(message, tokenMarker);
+    error.setCustomEdgeTokenBinders(WhitespacesBinders.DEFAULT_LEFT_BINDER, WhitespacesBinders.GREEDY_RIGHT_BINDER);
   }
 
   /** Adds an empty InvalidParse node at the current position. Carbon: AddInvalidParse. */
@@ -405,6 +525,23 @@ public final class Context {
   public boolean hasTrailingWhitespace() {
     position();
     return isTrivia(myBuilder.rawLookup(1));
+  }
+
+  /**
+   * The raw index of the token before the current one, skipping whitespace and comments, or the
+   * current position at the start of the file. Carbon: {@code *(position_ - 1)}.
+   */
+  public int previousToken() {
+    int position = position();
+    for (int i = -1; ; i--) {
+      IElementType kind = myBuilder.rawLookup(i);
+      if (kind == null) {
+        return position;
+      }
+      if (!isTrivia(kind)) {
+        return position + i;
+      }
+    }
   }
 
   /** The kind of the token before the current one, or null at the start of the file. Carbon: {@code *(position_ - 1)}. */

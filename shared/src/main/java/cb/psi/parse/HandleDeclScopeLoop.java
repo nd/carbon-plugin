@@ -93,14 +93,15 @@ final class HandleDeclScopeLoop {
       return nonPackaging(NodeKind.InterfaceIntroducer, StateKind.TypeAfterIntroducerAsInterface);
     }
     if (token == CbToken.Let) {
-      // Carbon: LetIntroducer -> Let, but AssociatedConstantIntroducer -> AssociatedConstant in an
-      // interface. Both unported.
-      return UNPORTED;
+      return contextKind == DeclContextKind.InterfaceContext
+             ? nonPackaging(NodeKind.AssociatedConstantIntroducer, StateKind.AssociatedConstant)
+             : nonPackaging(NodeKind.LetIntroducer, StateKind.Let);
     }
     if (token == CbToken.Var) {
-      // Carbon: VariableIntroducer -> VarAsRegular, except in an interface, where `var` isn't an
-      // introducer. Unported.
-      return contextKind == DeclContextKind.InterfaceContext ? UNRECOGNIZED : UNPORTED;
+      // `var` isn't an introducer in an interface.
+      return contextKind == DeclContextKind.InterfaceContext
+             ? UNRECOGNIZED
+             : nonPackaging(NodeKind.VariableIntroducer, StateKind.VarAsRegular);
     }
     if (token == CbToken.Export) {
       return nonPackaging(NodeKind.ExportIntroducer, StateKind.ExportName);

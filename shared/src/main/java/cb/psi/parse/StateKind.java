@@ -588,12 +588,351 @@ public enum StateKind {
   //   (state done)
   NamespaceFinish,
 
-  // Handles a list of parameters, `[...]` (AsImplicit) or `(...)` (AsExplicit).
+  // Handles the start of a `let`.
   //
-  // Not ported yet, patterns are needed first. Both are handled by Unported.handleUnportedPatternList,
-  // which skips the group.
-  PatternListAsImplicit,
+  // let <...>
+  //    ^
+  //   1. Pattern
+  //   2. LetAfterPattern
+  //   3. LetFinish
+  Let,
+
+  // Handles `let` after the pattern, optionally followed by an initializer. The
+  // initializer is required except in an associated constant declaration, but
+  // that is enforced by check.
+  //
+  // let <...> = <...>
+  //           ^
+  // let <...> <???> = <...>
+  //           ^~~~~~~
+  //   1. Expr
+  //
+  // let <...> ;
+  //          ^
+  // let <...> <???> ;
+  //           ^~~~~
+  //   (state done)
+  LetAfterPatternAsRegular,
+  LetAfterPatternAsAssociatedConstant,
+
+  // Handles `let` parsing at the end.
+  //
+  // let <...> ;
+  //           ^
+  // let <...> <???> ;
+  //           ^~~~~~~
+  //   (state done)
+  LetFinishAsRegular,
+  LetFinishAsAssociatedConstant,
+
+  // Handles the start of an associated constant declaration (`let` in an
+  // interface context).
+  //
+  // let name :! <...>
+  //     ^~~~~~~
+  //   1. AssociatedConstantFinish
+  // let <???> ;
+  //     ^~~~~~~
+  // let name <???> ;
+  //     ^~~~~~~~~~~~
+  //   (state done)
+  AssociatedConstant,
+
+  // Handles the start of a `var` or `returned var` in a non-class context.
+  //
+  // var <...>           (variant is Regular)
+  //    ^
+  //   1. Pattern
+  //   2. VarAfterPattern
+  //   3. VarFinish
+  //
+  // returned var <...>  (variant is Returned)
+  // ^~~~~~~~~~~~
+  //   1. Pattern
+  //   2. VarAfterPattern
+  //   3. VarFinish
+  //
+  // returned <???> ;    (variant is Returned)
+  // ^~~~~~~~~~~~~~~~
+  //   (state done)
+  VarAsRegular,
+
+  // Handles `var` after the pattern, either followed by an initializer or the
+  // semicolon.
+  //
+  // var <...> = <...>
+  //           ^
+  // var <...> <???> = <...>
+  //           ^~~~~~~
+  //   1. Expr
+  //
+  // var <...> <...>
+  //          ^
+  //   (state done)
+  VarAfterPattern,
+
+  // Handles `var` parsing at the end.
+  //
+  // var <...> ;
+  //           ^
+  // var <...> <???> ;
+  //           ^~~~~~~
+  //   (state done)
+  VarFinish,
+
+  // Handles `var` in a pattern context.
+  //
+  // var <...>
+  // ^~~
+  //   1. Pattern
+  //   2. FinishVariablePattern
+  VariablePattern,
+
+  // Finishes `var` in a pattern context.
+  //
+  // var <...>
+  //          ^
+  //   (state done)
+  FinishVariablePattern,
+
+  // Handles processing of a pattern.
+  //
+  //  ( <...> )
+  // ^
+  //   1. PatternListAsTuple
+  //
+  //  var <...>
+  // ^
+  //
+  //   1. VariablePattern
+  //
+  //  unused <...>
+  // ^
+  //   1. UnusedPattern
+  //
+  //  [identifier|self] [:|:?]
+  // ^
+  //  template <...>
+  // ^
+  //  ref <...>
+  // ^
+  //   1. BindingPattern
+  //
+  //  <...>
+  // ^
+  //   1. Expr
+  //   2. ExprPattern
+  Pattern,
+
+  // Tracks that we are parsing an expression as an expression pattern.
+  //
+  //  <...>
+  // ^
+  //   (state done)
+  ExprPattern,
+
+  // Handles the initial part of a binding pattern, enqueuing type expression
+  // processing.
+  //
+  // TODO: treat `ref` as a unary pattern operator in order to avoid ambiguity
+  // with `ref` in expression patterns. See issue #6342.
+  //
+  // name: <...>        (not contextually a generic parameter)
+  // ^~~~~
+  // _: <...>           (not contextually a generic parameter)
+  // ^~
+  // ref name: <...>    (not contextually a generic parameter)
+  // ^~~~~~~~~
+  // ref _: <...>       (not contextually a generic parameter)
+  // ^~~~~~
+  // runtime [ref] name: <...>
+  // ^~~~~~~~~~~~~~~~~~~
+  // runtime [ref] _: <...>
+  // ^~~~~~~~~~~~~~~~
+  // [runtime] [ref] self: <...>
+  // ^~~~~~~~~~~~~~~~~~~~~
+  //   1. Expr
+  //   2. BindingPatternFinishAsRegular
+  //
+  // name: <...>        (contextually a generic parameter)
+  // ^~~~~
+  // _: <...>           (contextually a generic parameter)
+  // ^~
+  // template/generic name: <...>
+  // ^~~~~~~~~~~~~~~~~~~~~~
+  // template/generic _: <...>
+  // ^~~~~~~~~~~~~~~~~~~
+  // template/generic self: <...>
+  // ^~~~~~~~~~~~~~~~~~~~~~
+  //   1. Expr
+  //   2. BindingPatternFinishAsGeneric
+  //
+  // name:? <...>
+  // ^~~~~~
+  // self:? <...>
+  // ^~~~~~
+  // _:? <...>
+  // ^~~
+  //   1. Expr
+  //   2. BindingPatternFinishAsForm
+  //
+  // [ref] self         (not followed by `:` or `:?`)
+  // ^~~~~~~~~~
+  //   1. (state done)
+  //
+  //  <???>
+  // ^
+  //   1. BindingPatternFinishAsRegular
+  BindingPattern,
+
+  // Finishes binding pattern processing.
+  //
+  // name: type
+  //           ^
+  //   (state done)
+  BindingPatternFinishAsGeneric,
+  BindingPatternFinishAsRegular,
+  BindingPatternFinishAsForm,
+
+  // Handles `unused` in a pattern context.
+  //
+  // unused <...>
+  // ^~~~~~
+  //   1. Pattern
+  //   2. FinishUnusedPattern
+  UnusedPattern,
+
+  // Finishes `unused` in a pattern context.
+  //
+  // unused <...>
+  //             ^
+  //   (state done)
+  FinishUnusedPattern,
+
+  // Handles processing of a tuple pattern (parentheses), implicit parameter
+  // list (square brackets) or struct pattern (braces).
+  //
+  // ( )        (variant is Tuple or Explicit)
+  // ^
+  // [ ]        (variant is Implicit)
+  // ^
+  // { }        (variant is Struct)
+  // ^
+  //   1. PatternListFinishAs(Tuple|Struct|Explicit|Implicit)
+  //
+  // ( <...> )  (variant is Explicit)
+  // ^
+  // [ <...> ]  (variant is Implicit)
+  // ^
+  //   1. PatternListElementAs(Explicit|Implicit)
+  //   2. PatternListFinishAs(Explicit|Implicit)
+  //
+  // ( <...> )  (variant is Tuple)
+  // ^
+  //   1. PatternListElementAsTuple
+  //   2. PatternListFinishAsParen             (SPECIAL: may be replaced)
+  //
+  // { <...> }  (variant is Struct)
+  // ^
+  //   1. PatternListElementAsStruct
+  //   2. PatternListFinishAsStruct
+  PatternListAsTuple,
+  // Not ported yet: struct patterns, which Unported.handleUnportedStructPattern skips as
+  // UnportedPattern.
+  PatternListAsStruct,
   PatternListAsExplicit,
+  PatternListAsImplicit,
+
+  // Starts parsing a pattern in a comma-separated list. The variants mark
+  // whether it is part of an implicit parameter list, struct pattern or a tuple
+  // pattern.
+  //
+  //  <...>
+  // ^
+  //   1. Pattern
+  //   2. PatternListElementCheckForDefaultValue
+  //   2. PatternListElementFinishAs(Tuple|Struct|Explicit|Implicit)
+  //
+  //  .foo = <...> (variant is Struct)
+  // ^
+  //   1. PeriodAsStruct
+  //   2. StructPatternFieldAfterDesignator
+  //   3. PatternListElementCheckForDefaultValue
+  //   4. PatternListElementFinishAsStruct
+  //
+  //  _ <...> (variant is Struct)
+  // ^
+  //  1. StructPatternUnderscore
+  //  2. PatternListElementFinishAsStruct
+  PatternListElementAsTuple,
+  PatternListElementAsExplicit,
+  PatternListElementAsImplicit,
+
+  // Some pattern list elements support optional default value expressions,
+  // this state checks for the `=` and if present parses it before moving on
+  // to finish the list element.
+  //
+  // <...> = <...>
+  //       ^
+  //   1. Expr
+  //   2. PatternListElementFinishDefaultValue
+  //
+  //  <...>
+  //        ^
+  //   (state done)
+  PatternListElementCheckForDefaultValue,
+
+  // After parsing the default value Expr this state attaches that Expr
+  // as a default value to the pattern.
+  //
+  // <...> = <...>
+  //               ^
+  //   (state done)
+  PatternListElementFinishDefaultValue,
+
+  // Finishes parsing a pattern in a comma-separated list, including the
+  // optional trailing `,`. If there are more patterns, enqueues another
+  // pattern parsing state.
+  //
+  // <...> , )  (variant is Tuple)
+  //       ^
+  //   (state done)
+  //   SPECIAL: parent becomes PatternListFinishAsTuple
+  //
+  // <...> , }  (variant is Struct)
+  //       ^
+  //   (state done)
+  //
+  // <...> , ]  (variant is Implicit)
+  //       ^
+  //   (state done)
+  //
+  // <...> , <...>
+  //       ^
+  //   1. PatternListElementAs(Tuple|Struct|Explicit|Implicit)
+  //   SPECIAL (variant is Tuple): parent becomes PatternListFinishAsTuple
+  //
+  // <...>
+  //      ^
+  //   (state done)
+  PatternListElementFinishAsTuple,
+  PatternListElementFinishAsExplicit,
+  PatternListElementFinishAsImplicit,
+
+  // Handles processing of a parameter list `]`, `)` or `}`.
+  //
+  // ( <...> )  (variant is Paren, Tuple or Explicit)
+  //         ^
+  // [ <...> ]  (variant is Implicit)
+  //         ^
+  // { <...> }  (variant is Struct)
+  //         ^
+  //   (state done)
+  PatternListFinishAsParen,
+  PatternListFinishAsTuple,
+  PatternListFinishAsExplicit,
+  PatternListFinishAsImplicit,
+
 
   // Plugin-only: a declaration whose introducer is recognized but whose handler isn't ported yet.
   // Skips to the likely end of the declaration without an error.
