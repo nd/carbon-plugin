@@ -934,6 +934,127 @@ public enum StateKind {
   PatternListFinishAsImplicit,
 
 
+  // ---- Functions (handle_function.cpp) ----
+
+  // Handles a function's introducer.
+  //
+  // fn <...>
+  //   ^
+  //   1. DeclNameAndParams
+  //   2. FunctionAfterParams
+  FunctionIntroducer,
+
+  // Handles processing of a function's syntax after `)`, primarily the
+  // possibility a `->` return type is there. Always enqueues signature finish
+  // handling.
+  //
+  // fn F(<...>) -> <...>
+  //             ^~
+  //   1. Expr
+  //
+  // fn F(...) -> ...
+  //           ^~
+  //   1. ReturnTypeOrFormExpr
+  //   2. FunctionReturnTypeFinish
+  //   3. FunctionSignatureFinish
+  //
+  // fn F(<...>) ->? <...>
+  //             ^~~
+  //   1. Expr
+  //   2. FunctionReturnFormFinish
+  //   3. FunctionSignatureFinish
+  //
+  // fn F(<...>) <...>
+  //            ^
+  //   1. FunctionSignatureFinish
+  FunctionAfterParams,
+
+  // Handles the expression following a `->` in a function or lambda, which may
+  // begin with `val`, `ref`, or `var` to specify a primitive return form.
+  //
+  // -> val expr ...
+  //    ^~~
+  // -> ref expr ...
+  //    ^~~
+  // -> var expr ...
+  //    ^~~
+  //   1. Expr
+  //   2. PrimitiveFormFinish
+  //
+  // -> expr ...
+  //    ^
+  //   1. Expr
+  ReturnTypeOrFormExpr,
+
+  // Finishes handling of PrimitiveForm.
+  //
+  // form ( <...> )
+  //             ^
+  // form <???>
+  //           ^
+  PrimitiveFormFinish,
+
+  // Finishes a function return type.
+  //
+  // fn F(<...>) -> expr <...>
+  //                    ^
+  //   (state done)
+  FunctionReturnTypeFinish,
+
+  // Finishes a function return form.
+  //
+  // fn F(<...>) ->? expr <...>
+  //                    ^
+  //   (state done)
+  FunctionReturnFormFinish,
+
+  // Finishes a function signature. If it's a declaration, the function is done;
+  // otherwise, this also starts definition processing.
+  //
+  // fn <...> ;
+  //          ^
+  //   (state done)
+  //
+  // fn <...> {
+  //          ^
+  //   1. StatementScopeLoop
+  //   2. FunctionDefinitionFinish
+  //
+  // fn <...> <???> ;
+  //          ^~~~~~~
+  //   (state done)
+  FunctionSignatureFinish,
+
+  // Finishes a function definition.
+  //
+  // fn <...> }
+  //           ^
+  // fn <...> ;
+  //           ^
+  //   (state done)
+  FunctionDefinitionFinish,
+
+  // Finishes a function with a terse body.
+  //
+  // fn <...> => expr ;
+  //                  ^
+  //   (state done)
+  FunctionTerseBodyFinish,
+
+  // Handles processing of statements within a scope.
+  //
+  // { <...> }
+  //        ^
+  //   (state done)
+  //
+  // { <...> <...> }
+  //        ^
+  //   1. Statement
+  //   2. StatementScopeLoop
+  // Not ported yet: dispatched to Unported.handleUnportedStatementScope.
+  StatementScopeLoop,
+
+
   // Plugin-only: a declaration whose introducer is recognized but whose handler isn't ported yet.
   // Skips to the likely end of the declaration without an error.
   //

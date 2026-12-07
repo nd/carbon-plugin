@@ -141,6 +141,16 @@ public final class Parse {
         case PatternListFinishAsTuple -> HandlePatternList.handlePatternListFinishAsTuple(context);
         case PatternListFinishAsExplicit -> HandlePatternList.handlePatternListFinishAsExplicit(context);
         case PatternListFinishAsImplicit -> HandlePatternList.handlePatternListFinishAsImplicit(context);
+        case FunctionIntroducer -> HandleFunction.handleFunctionIntroducer(context);
+        case FunctionAfterParams -> HandleFunction.handleFunctionAfterParams(context);
+        case ReturnTypeOrFormExpr -> HandleFunction.handleReturnTypeOrFormExpr(context);
+        case PrimitiveFormFinish -> HandleFormLiteral.handlePrimitiveFormFinish(context);
+        case FunctionReturnTypeFinish -> HandleFunction.handleFunctionReturnTypeFinish(context);
+        case FunctionReturnFormFinish -> HandleFunction.handleFunctionReturnFormFinish(context);
+        case FunctionSignatureFinish -> HandleFunction.handleFunctionSignatureFinish(context);
+        case FunctionDefinitionFinish -> HandleFunction.handleFunctionDefinitionFinish(context);
+        case FunctionTerseBodyFinish -> HandleFunction.handleFunctionTerseBodyFinish(context);
+        case StatementScopeLoop -> Unported.handleUnportedStatementScope(context);
         case UnportedDecl -> Unported.handleUnportedDecl(context);
       }
     }

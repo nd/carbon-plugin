@@ -59,6 +59,12 @@ public final class NodeKind extends IElementType {
    */
   public static final NodeKind UnportedExpr = new NodeKind("UnportedExpr");
 
+  /**
+   * The statements of a function body, which are skipped because statements aren't ported yet.
+   * Stands for any number of Carbon statement subtrees. Removed once statements are ported.
+   */
+  public static final NodeKind UnportedStatements = new NodeKind("UnportedStatements");
+
   // ---- Declarations ----
   public static final NodeKind EmptyDecl = new NodeKind("EmptyDecl");
 
@@ -289,6 +295,24 @@ public final class NodeKind extends IElementType {
   /** The `=` of an associated constant's default value. */
   public static final NodeKind AssociatedConstantInitializer = new NodeKind("AssociatedConstantInitializer");
   public static final NodeKind AssociatedConstantDecl = new NodeKind("AssociatedConstantDecl");
+
+  // ---- Functions ----
+  public static final NodeKind FunctionIntroducer = new NodeKind("FunctionIntroducer");
+  public static final NodeKind ReturnType = new NodeKind("ReturnType");
+  public static final NodeKind ReturnForm = new NodeKind("ReturnForm");
+  public static final NodeKind FunctionDefinitionStart = new NodeKind("FunctionDefinitionStart");
+  public static final NodeKind FunctionDefinition = new NodeKind("FunctionDefinition");
+  public static final NodeKind FunctionTerseDefinitionStart = new NodeKind("FunctionTerseDefinitionStart");
+  public static final NodeKind FunctionTerseDefinition = new NodeKind("FunctionTerseDefinition");
+  public static final NodeKind FunctionDecl = new NodeKind("FunctionDecl");
+  public static final NodeKind BuiltinFunctionDefinitionStart = new NodeKind("BuiltinFunctionDefinitionStart");
+  public static final NodeKind BuiltinName = new NodeKind("BuiltinName");
+  public static final NodeKind BuiltinFunctionDefinition = new NodeKind("BuiltinFunctionDefinition");
+
+  // ---- Primitive forms (`-> ref T`); the rest of form literals isn't ported ----
+  public static final NodeKind RefPrimitiveForm = new NodeKind("RefPrimitiveForm");
+  public static final NodeKind VarPrimitiveForm = new NodeKind("VarPrimitiveForm");
+  public static final NodeKind ValPrimitiveForm = new NodeKind("ValPrimitiveForm");
 
   // ---- Alias ----
   public static final NodeKind AliasIntroducer = new NodeKind("AliasIntroducer");

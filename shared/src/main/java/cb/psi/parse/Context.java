@@ -1030,6 +1030,14 @@ public final class Context {
   }
 
   /**
+   * Whether the current token is on the same line as {@code token}. Carbon:
+   * {@code tokens().GetLine(*position()) == tokens().GetLine(token)}.
+   */
+  public boolean positionOnLineOf(int token) {
+    return !atEnd() && lineStart(tokenOffset(position())) == lineStart(tokenOffset(token));
+  }
+
+  /**
    * Whether skipping continues at the current token: it doesn't start its line (it continues the
    * line of a previous token), or its line is indented more than the root's line.
    */

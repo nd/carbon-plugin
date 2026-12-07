@@ -30,7 +30,7 @@ import java.io.File
  * list can't go stale.
  *
  * A node for unported syntax (`UnportedDecl`, `UnportedPattern`, `UnportedExpr`) matches any node at
- * its position.
+ * its position. `UnportedStatements` matches any number of nodes: the statements of a function body.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
  * side, so a failure shows as a single diff.
@@ -254,9 +254,20 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   private fun renderAligned(expected: List<Node>, actual: List<Node>, depth: Int, topLevelOnly: Boolean,
                             e: StringBuilder, a: StringBuilder) {
     val indent = "  ".repeat(depth)
-    for (i in 0 until maxOf(expected.size, actual.size)) {
-      val exp = expected.getOrNull(i)
-      val act = actual.getOrNull(i)
+    var ei = 0
+    var ai = 0
+    while (ei < expected.size || ai < actual.size) {
+      val exp = expected.getOrNull(ei)
+      val act = actual.getOrNull(ai)
+      if (act?.kind == UNPORTED_STATEMENTS) {
+        // Matches the expected nodes up to those aligned with the actual nodes after it.
+        val matched = maxOf(0, (expected.size - ei) - (actual.size - ai - 1))
+        if (matched > 0) e.append(indent).append(act.kind).append('\n')
+        a.append(indent).append(act.kind).append('\n')
+        ei += matched
+        ai++
+        continue
+      }
       when {
         exp != null && act != null && act.kind in UNPORTED -> {
           e.append(indent).append(act.kind).append('\n')
@@ -272,6 +283,8 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
           act?.let { render(it, depth, topLevelOnly, a) }
         }
       }
+      ei++
+      ai++
     }
   }
 
@@ -291,6 +304,12 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
 
     private const val NO_SKIP_INTO_NEXT_LINE =
       "IDE recovery doesn't skip into a next line which starts a new declaration (Context.skipPastLikelyEnd)"
+
+    private const val IF_EXPR_NOT_PORTED =
+      "`if` expressions not ported: the skipped UnportedExpr takes the `{ ... }` body after a return type"
+
+    private const val WHERE_NOT_PORTED =
+      "`where` not ported: the skipped UnportedExpr takes the `= ...` default value after an invalid rewrite"
 
     /** The difference is inside a top-level node. */
     private fun inside(reason: String) = KnownDifference(reason, topLevelMatches = true)
@@ -320,10 +339,19 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       // Carbon's test says "We should resume parsing here after the previous error": the IDE does.
       "class/fail_base.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
       "basics/fail_missing_token_locations.carbon / fail_semi_before_comment.carbon" to atTopLevel(NO_SKIP_INTO_NEXT_LINE),
+      "if_expr/in_type.carbon" to atTopLevel(IF_EXPR_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_after_and.carbon" to inside(WHERE_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_binary_op_after_designator.carbon" to inside(WHERE_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_designator_in_parens.carbon" to inside(WHERE_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_dot_keyword.carbon" to inside(WHERE_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_dot_self.carbon" to inside(WHERE_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_not_designator.carbon" to inside(WHERE_NOT_PORTED),
+      "where_expr/fail_rewrite.carbon / fail_postfix_after_designator.carbon" to inside(WHERE_NOT_PORTED),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
+    private val UNPORTED_STATEMENTS = NodeKind.UnportedStatements.debugName
     private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedPattern.debugName, NodeKind.UnportedExpr.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }

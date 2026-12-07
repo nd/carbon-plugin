@@ -25,6 +25,27 @@ final class Unported {
   }
 
   /**
+   * Skips the statements of a function body, after its {@code {}, up to the {@code }} which closes
+   * the body, or to the end of file. Stands for Carbon's HandleStatementScopeLoop. Bracket groups are
+   * skipped as a whole, so the {@code }} of a nested block doesn't end the body. The skipped tokens
+   * become one UnportedStatements node, unless there are none.
+   */
+  static void handleUnportedStatementScope(@NotNull Context context) {
+    context.popState();
+    if (context.atEnd() || context.positionIs(CbToken.CloseCurlyBrace)) {
+      return;
+    }
+    PsiBuilder.Marker statements = context.builder().mark();
+    do {
+      if (!context.skipMatchingGroup()) {
+        context.consume();
+      }
+    }
+    while (!context.atEnd() && !context.positionIs(CbToken.CloseCurlyBrace));
+    statements.done(NodeKind.UnportedStatements);
+  }
+
+  /**
    * Tokens which start an expression whose Carbon handling isn't ported: {@code if}, and the primary
    * expressions which need their own states ({@code array}, {@code form}, {@code typeof}).
    * HandleExprInPostfix skips such an expression as UnportedExpr.
