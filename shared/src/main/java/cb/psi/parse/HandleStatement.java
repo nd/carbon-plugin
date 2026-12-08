@@ -14,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
  * StatementIfConditionFinish, and so on. Nodes which start after a token Carbon consumes and
  * discards, like the ForHeader after {@code for}, get a marker after that token.
  * <p>
- * Not ported yet: {@code match}, which {@link Unported#handleUnportedMatch} skips.
  */
 final class HandleStatement {
 

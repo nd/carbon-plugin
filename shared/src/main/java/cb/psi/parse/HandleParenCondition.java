@@ -5,12 +5,10 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Port of carbon-lang/toolchain/parse/handle_paren_condition.cpp: the parenthesized condition of
- * {@code if} and {@code while}.
+ * {@code if}, {@code while} and {@code match}.
  * <p>
- * The ParenConditionAs* state's token is the {@code if} or {@code while}, and its subtree start is
- * after it, for the IfCondition or WhileCondition node.
- * <p>
- * Not ported yet: the Match variant, used by {@code match}.
+ * The ParenConditionAs* state's token is the {@code if}, {@code while} or {@code match}, and its
+ * subtree start is after it, for the IfCondition, WhileCondition or MatchCondition node.
  */
 final class HandleParenCondition {
 
@@ -47,6 +45,10 @@ final class HandleParenCondition {
     handleParenCondition(context, NodeKind.WhileConditionStart, StateKind.ParenConditionFinishAsWhile);
   }
 
+  static void handleParenConditionAsMatch(@NotNull Context context) {
+    handleParenCondition(context, NodeKind.MatchConditionStart, StateKind.ParenConditionFinishAsMatch);
+  }
+
   static void handleParenConditionFinishAsIf(@NotNull Context context) {
     Context.State state = context.popState();
     context.consumeAndAddCloseSymbol(state, NodeKind.IfCondition);
@@ -55,5 +57,10 @@ final class HandleParenCondition {
   static void handleParenConditionFinishAsWhile(@NotNull Context context) {
     Context.State state = context.popState();
     context.consumeAndAddCloseSymbol(state, NodeKind.WhileCondition);
+  }
+
+  static void handleParenConditionFinishAsMatch(@NotNull Context context) {
+    Context.State state = context.popState();
+    context.consumeAndAddCloseSymbol(state, NodeKind.MatchCondition);
   }
 }

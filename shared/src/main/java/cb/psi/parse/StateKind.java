@@ -1147,6 +1147,7 @@ public enum StateKind {
   //   2. ParenConditionAs(If|While|Match)Finish
   ParenConditionAsIf,
   ParenConditionAsWhile,
+  ParenConditionAsMatch,
 
   // Finishes the processing of a `(condition)` after the expression.
   //
@@ -1159,6 +1160,7 @@ public enum StateKind {
   //   (state done)
   ParenConditionFinishAsIf,
   ParenConditionFinishAsWhile,
+  ParenConditionFinishAsMatch,
 
   // Handles a single statement. While typically within a statement block, this
   // can also be used for error recovery where we expect a statement block and
@@ -1364,9 +1366,124 @@ public enum StateKind {
   // ^~~~~
   //   1. ParenConditionAsMatch
   //   2. MatchConditionFinish
-  //
-  // Not ported yet: dispatched to Unported.handleUnportedMatch.
   MatchIntroducer,
+
+
+  // Handles `match` cases block start after the condition.
+  //
+  // match (<...>) { <...> }
+  //               ^
+  //   1. MatchCaseLoop
+  //   2. MatchStatementFinish
+  //
+  // match (<...>) <???>
+  //               ^
+  //   (state done)
+  MatchConditionFinish,
+
+  // Handles `match` cases.
+  //
+  // match (<...>) { case <...>}
+  //                ^
+  //   1. MatchCaseIntroducer
+  //   2. MatchCaseLoop
+  // match (<...>) { default <...>}
+  //                ^
+  //   1. MatchDefaultIntroducer
+  //   2. MatchCaseLoopAfterDefault
+  MatchCaseLoop,
+
+  // Handles `match` cases after the `default` case.
+  //
+  // match (<...>) { default => {<...>} case <...> }
+  //                                    ^~~~
+  //   1. MatchCaseLoopAfterDefault
+  //
+  // match (<...>) { default => {<...>} default <...> }
+  //                                    ^~~~~~~
+  //   1. MatchCaseLoopAfterDefault
+  //
+  // match (<...>) { default => {<...>} }
+  //                                    ^
+  //   (state done)
+  MatchCaseLoopAfterDefault,
+
+  // Handles `match` `case` introducer.
+  //
+  // match (<...>) { case <...>}
+  //                 ^~~~
+  //   1. Pattern
+  //   2. MatchCaseAfterPattern
+  MatchCaseIntroducer,
+
+  // Handles `match` case after pattern.
+  //
+  // match (<...>) { case <...> => <...> }
+  //                           ^
+  //   1. MatchCaseStart
+  // match (<...>) { case <...> if (<...>) }
+  //                            ^~~~
+  //   1. Expr
+  //   2. MatchCaseGuardFinish
+  //   3. MatchCaseStart
+  MatchCaseAfterPattern,
+
+  // Handles `match` case guard closing parenthesis.
+  //
+  // match (<...>) { case <...> if (<...>) => <...> }
+  //                                     ^
+  //   (state done)
+  MatchCaseGuardFinish,
+
+  // Handles `match` case `=>` and `{` opening statements block.
+  //
+  // match (<...>) { case <...> => {<...>} }
+  //                            ^~~~
+  //   1. StatementScopeLoop
+  //   2. MatchHandlerFinish
+  //
+  // match (<...>) { case <...> <???> }
+  //                            ^
+  //   (state done)
+  //
+  // match (<...>) { case <...> => <???> }
+  //                               ^
+  //   (state done)
+  MatchCaseStart,
+
+  // Handles `match` default introducer, `=>` and `{` opening statements block.
+  //
+  // match (<...>) { default => {<...>} }
+  //                 ^~~~~~~~~~~~
+  //   1. StatementScopeLoop
+  //   2. MatchHandlerFinish
+  //
+  // match (<...>) { default <???> }
+  //                         ^
+  //   (state done)
+  //
+  // match (<...>) { default => <???> }
+  //                            ^
+  //   (state done)
+  MatchDefaultIntroducer,
+
+  // Handles `match` handler block closing `}`.
+  //
+  // match (<...>) { case <...> => {<...>} }
+  //                                     ^
+  //   (state done)
+  //
+  // match (<...>) { default => {<...>} }
+  //                                  ^
+  //   (state done)
+  MatchHandlerFinish,
+
+  // Finishes `match` statement.
+  //
+  // match (<...>) {<...>}
+  //                     ^
+  //   (state done)
+  MatchStatementFinish,
 
   // ---- Impl (handle_impl.cpp) ----
 

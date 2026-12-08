@@ -37,13 +37,29 @@ public final class NodeKind extends IElementType {
   public static final NodeKind InvalidParse = new NodeKind("InvalidParse");
   public static final NodeKind InvalidParseSubtree = new NodeKind("InvalidParseSubtree");
 
-  // ---- Plugin-only ----
-
-  /**
-   * A {@code match} statement, which is skipped because {@code match} isn't ported yet. Stands for
-   * Carbon's MatchStatement. Removed once it is ported.
-   */
-  public static final NodeKind UnportedStatement = new NodeKind("UnportedStatement");
+  // ---- Match statements ----
+  public static final NodeKind MatchIntroducer = new NodeKind("MatchIntroducer");
+  public static final NodeKind MatchConditionStart = new NodeKind("MatchConditionStart");
+  /** `(x)` after `match`: the MatchConditionStart, the expression and the `)`. */
+  public static final NodeKind MatchCondition = new NodeKind("MatchCondition");
+  /** `match (x) {`: the MatchIntroducer, the MatchCondition and the `{`. */
+  public static final NodeKind MatchStatementStart = new NodeKind("MatchStatementStart");
+  public static final NodeKind MatchCaseIntroducer = new NodeKind("MatchCaseIntroducer");
+  public static final NodeKind MatchCaseGuardIntroducer = new NodeKind("MatchCaseGuardIntroducer");
+  public static final NodeKind MatchCaseGuardStart = new NodeKind("MatchCaseGuardStart");
+  /** `if (c)` in a case: the MatchCaseGuardIntroducer, the MatchCaseGuardStart, the condition and the `)`. */
+  public static final NodeKind MatchCaseGuard = new NodeKind("MatchCaseGuard");
+  /** `case p if (c) =>`: the MatchCaseIntroducer, the pattern, the optional MatchCaseGuard and the `=>`. */
+  public static final NodeKind MatchCase = new NodeKind("MatchCase");
+  public static final NodeKind MatchDefaultIntroducer = new NodeKind("MatchDefaultIntroducer");
+  /** `default =>`: the MatchDefaultIntroducer and the `=>`. */
+  public static final NodeKind MatchDefault = new NodeKind("MatchDefault");
+  /** The MatchCase or MatchDefault, and the `{`. */
+  public static final NodeKind MatchHandlerStart = new NodeKind("MatchHandlerStart");
+  /** The MatchHandlerStart, the statements and the `}`. */
+  public static final NodeKind MatchHandler = new NodeKind("MatchHandler");
+  /** The MatchStatementStart, the MatchHandlers and the `}`. */
+  public static final NodeKind MatchStatement = new NodeKind("MatchStatement");
 
   // ---- Declarations ----
   public static final NodeKind EmptyDecl = new NodeKind("EmptyDecl");
