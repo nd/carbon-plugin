@@ -29,8 +29,8 @@ import java.io.File
  * themselves. And they must still differ: an entry which no longer differs fails the test, so the
  * list can't go stale.
  *
- * A node for unported syntax (`UnportedDecl`, `UnportedPattern`, `UnportedExpr`, `UnportedStatement`)
- * matches any node at its position.
+ * A node for unported syntax (`UnportedPattern`, `UnportedExpr`, `UnportedStatement`) matches any node
+ * at its position.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
  * side, so a failure shows as a single diff.
@@ -244,8 +244,8 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
 
   /**
    * Renders both trees, walking them side by side. Where the plugin has a node for unported syntax
-   * (`UnportedDecl`, `UnportedPattern`), the expected node at the same position is rendered with
-   * the same name and without children, so it doesn't show as a difference.
+   * (`UnportedPattern`, `UnportedExpr`, `UnportedStatement`), the expected node at the same position
+   * is rendered with the same name and without children, so it doesn't show as a difference.
    */
   private fun renderPair(expected: List<Node>, actual: List<Node>, topLevelOnly: Boolean): Pair<String, String> {
     val e = StringBuilder()
@@ -302,9 +302,6 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       "a stray `}` at file level is an error element (Parse.parse), not an InvalidParseSubtree: Carbon's lexer " +
         "makes it an error token"
 
-    private const val MATCH_FIRST_NOT_PORTED =
-      "`match_first` not ported: the skipped UnportedDecl takes the `;`, where Carbon adds an EmptyDecl"
-
     private const val MATCH_NOT_PORTED =
       "`match` not ported: Carbon's recovery for the skipped UnportedStatement takes in the next statement"
 
@@ -339,14 +336,13 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       "basics/fail_missing_token_locations.carbon / fail_expr_at_line_end.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
       "basics/fail_bracket_recovery.carbon" to inside(UNPAIRED_BRACKETS),
       "match/fail_missing_cases_block.carbon" to inside(MATCH_NOT_PORTED),
-      "generics/impl/match_first.carbon / fail_missing_braces.carbon" to atTopLevel(MATCH_FIRST_NOT_PORTED),
       "generics/impl/match_first.carbon / fail_missing_open_brace.carbon" to atTopLevel(STRAY_CLOSE_BRACE),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
-    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedPattern.debugName,
-                                 NodeKind.UnportedExpr.debugName, NodeKind.UnportedStatement.debugName)
+    private val UNPORTED = setOf(NodeKind.UnportedPattern.debugName, NodeKind.UnportedExpr.debugName,
+                                 NodeKind.UnportedStatement.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }
 }

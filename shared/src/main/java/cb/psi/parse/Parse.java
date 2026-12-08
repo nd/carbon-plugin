@@ -192,7 +192,26 @@ public final class Parse {
         case ExprStatementFinish -> HandleExpr.handleExprStatementFinish(context);
         case VarAsReturned -> HandleVar.handleVarAsReturned(context);
         case MatchIntroducer -> Unported.handleUnportedMatch(context);
-        case UnportedDecl -> Unported.handleUnportedDecl(context);
+        case AdaptAfterIntroducer -> HandleAdapt.handleAdaptAfterIntroducer(context);
+        case AdaptDecl -> HandleAdapt.handleAdaptDecl(context);
+        case BaseAfterIntroducer -> HandleBase.handleBaseAfterIntroducer(context);
+        case BaseDecl -> HandleBase.handleBaseDecl(context);
+        case ChoiceIntroducer -> HandleChoice.handleChoiceIntroducer(context);
+        case ChoiceDefinitionStart -> HandleChoice.handleChoiceDefinitionStart(context);
+        case ChoiceAlternative -> HandleChoice.handleChoiceAlternative(context);
+        case ChoiceAlternativeFinish -> HandleChoice.handleChoiceAlternativeFinish(context);
+        case ChoiceDefinitionFinish -> HandleChoice.handleChoiceDefinitionFinish(context);
+        case FriendDecl -> HandleFriend.handleFriendDecl(context);
+        case InlineDeclAfterIntroducer -> HandleInlineDecl.handleInlineDeclAfterIntroducer(context);
+        case MatchFirst -> HandleMatchFirst.handleMatchFirst(context);
+        case MatchFirstFinish -> HandleMatchFirst.handleMatchFirstFinish(context);
+        case ObserveAfterIntroducer -> HandleObserve.handleObserveAfterIntroducer(context);
+        case ObserveOperator -> HandleObserve.handleObserveOperator(context);
+        case ObserveFinishOperator -> HandleObserve.handleObserveFinishOperator(context);
+        case ObserveDecl -> HandleObserve.handleObserveDecl(context);
+        case RequireAfterIntroducer -> HandleRequire.handleRequireAfterIntroducer(context);
+        case RequireBeforeImpls -> HandleRequire.handleRequireBeforeImpls(context);
+        case RequireDecl -> HandleRequire.handleRequireDecl(context);
       }
     }
   }

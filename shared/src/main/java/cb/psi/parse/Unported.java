@@ -17,13 +17,6 @@ final class Unported {
   private Unported() {
   }
 
-  /** Skips a declaration, after its modifiers and introducer, to its likely end. */
-  static void handleUnportedDecl(@NotNull Context context) {
-    Context.State state = context.popState();
-    context.skipPastLikelyEnd(state.token());
-    context.addNode(state, NodeKind.UnportedDecl);
-  }
-
   /**
    * Skips a {@code match} statement: the {@code match}, its parenthesized condition and its braced
    * body, each bracket group as a whole. Stands for Carbon's HandleMatchIntroducer. The state's

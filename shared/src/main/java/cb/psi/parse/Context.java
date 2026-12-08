@@ -539,6 +539,20 @@ public final class Context {
    * The raw index of the token before the current one, skipping whitespace and comments, or the
    * current position at the start of the file. Carbon: {@code *(position_ - 1)}.
    */
+  /** The raw index of the token before {@code token}, skipping whitespace and comments, or -1. */
+  public int tokenBefore(int token) {
+    for (int i = token - position() - 1; ; i--) {
+      IElementType kind = myBuilder.rawLookup(i);
+      if (kind == null) {
+        return -1;
+      }
+      if (!isTrivia(kind)) {
+        return position() + i;
+      }
+    }
+  }
+
+  /** The raw index of the token before the current one, skipping whitespace and comments. */
   public int previousToken() {
     int position = position();
     for (int i = -1; ; i--) {

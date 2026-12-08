@@ -1364,6 +1364,204 @@ public enum StateKind {
   ImplBeforeAs,
 
 
+  // ---- Other declarations (handle_adapt.cpp, handle_base.cpp, handle_choice.cpp, handle_friend.cpp,
+  // handle_inline_decl.cpp, handle_match_first.cpp, handle_observe.cpp, handle_require.cpp) ----
+  //
+  // IDE-specific: ObserveDecl is pushed by ObserveAfterIntroducer, below the ObserveOperator loop,
+  // not by ObserveFinishOperator; see HandleObserve.
+
+  // Handles processing of an `adapt T` declaration after the introducer.
+  //
+  // adapt T ;
+  //      ^
+  //   1. Expr
+  //   2. AdaptDecl
+  AdaptAfterIntroducer,
+
+  // Handles processing of a completed `adapt T` declaration.
+  //
+  // adapt T ;
+  //         ^
+  // adapt T <???> ;
+  //         ^~~~~~~
+  //   (state done)
+  AdaptDecl,
+
+  // Handles processing of a `base: B` after the introducer.
+  //
+  // base: B ;
+  //     ^
+  //   1. Expr
+  //   2. BaseDecl
+  // base <???> ;
+  //      ^~~~~
+  //   (state done)
+  BaseAfterIntroducer,
+
+  // Handles processing of a completed `base: B` declaration.
+  //
+  // base: B ;
+  //         ^
+  // base: B <???> ;
+  //         ^~~~~~~
+  //   (state done)
+  BaseDecl,
+
+  // Handles a choice's introducer.
+  //
+  // choice <...>
+  // ^~~~~~
+  //   1. DeclNameAndParams
+  //   2. ChoiceDefinitionStart
+  //   3. ChoiceDefinitionFinish
+  ChoiceIntroducer,
+
+  // Handles processing of a choice after its optional parameters.
+  //
+  // choice name <...> {}
+  //                   ^
+  //   (state done)
+  //
+  // choice name <...> { <...> }
+  //                   ^
+  //   1. ChoiceAlternative
+  //
+  // choice name <...> <???>
+  //                   ^
+  //   (state done)
+  ChoiceDefinitionStart,
+
+  // Starts alternative parsing.
+  //
+  //  name( <...> )
+  //  ^~~~
+  //   1. ParamListAsRegular
+  //   2. ChoiceAlternativeFinish
+  //  name <...>
+  //  ^~~~
+  //   1. ChoiceAlternativeFinish
+  ChoiceAlternative,
+
+  // Finishes parsing a choice's alternative, including the optional trailing `,`.
+  // If there are more alternatives, enqueues another alternative parsing state.
+  //
+  // <...> , }
+  //       ^
+  //   (state done)
+  //
+  // <...> , <...>
+  //       ^
+  //   1. ChoiceAlternative
+  //
+  // <...>
+  //      ^
+  //   (state done)
+  ChoiceAlternativeFinish,
+
+  // Finishes a choice definition.
+  //
+  // choice <...> }
+  //              ^
+  //   (state done)
+  ChoiceDefinitionFinish,
+
+  // Handles a `friend` declaration.
+  //
+  // friend <identifier> ;
+  //        ^~~~~~~~~~~~~~
+  // friend <???> ;
+  //        ^~~~~~~
+  //   (state done)
+  FriendDecl,
+
+  // Handles processing of an inline declaration.
+  //
+  // inline Cpp "..." ;
+  //        ^~~~~~~~~~~
+  //   (state done)
+  InlineDeclAfterIntroducer,
+
+  // Handles `match_first` and opens the block.
+  //
+  // match_first { <...>
+  // ^~~~~~~~~~~~~
+  //   1. DeclScopeLoopAsRegular
+  //   2. MatchFirstFinish
+  MatchFirst,
+
+  // Handles closing the `match_first` block.
+  //
+  // match_first { <...> }
+  //                     ^
+  //   (state done)
+  MatchFirstFinish,
+
+  // Handles processing of an `observe` declaration after the introducer.
+  //
+  // observe TypeExpression <...>
+  //        ^
+  //   1. Expr
+  //   2. ObserveOperator
+  ObserveAfterIntroducer,
+
+  // Handles processing of an operator in an `observe` declaration.
+  //
+  // observe TypeExpression == TypeExpression <...>
+  //                        ^~
+  //   1. Expr
+  //   2. ObserveFinishOperator
+  // observe TypeExpression impls <...>
+  //                        ^~~~~
+  //   1. Expr
+  //   2. ObserveFinishOperator
+  ObserveOperator,
+
+  // Finishes an operator in an `observe` declaration.
+  //
+  // observe TypeExpression == TypeExpression <...>
+  //                                         ^
+  //   1. ObserveOperator
+  // observe TypeExpression == TypeExpression ;
+  //                                         ^
+  //   1. ObserveDecl
+  ObserveFinishOperator,
+
+  // Handles processing of a completed `observe` declaration.
+  //
+  // observe <...> ;
+  //               ^
+  //   (state done)
+  ObserveDecl,
+
+  // Handles processing of a `require...impls` declaration after the introducer.
+  //
+  // require impls <...>
+  //         ^~~~~
+  //   1. Expr
+  //   2. RequireDecl
+  // require TypeExpression impls <...>
+  //        ^
+  //   1. Expr
+  //   2. RequireBeforeImpls
+  //   3. RequireDecl
+  RequireAfterIntroducer,
+
+  // Handles processing of the `impls` in a `require` declaration after the type
+  // expression.
+  //
+  // require TypeExpression impls <...>
+  //                        ^~~~~
+  //   1. Expr
+  RequireBeforeImpls,
+
+  // Handles processing of a completed `require` declaration.
+  //
+  // require TypeExpression impls FacetTypeExpression ;
+  //                                                  ^
+  //   (state done)
+  RequireDecl,
+
+
   // ---- Functions (handle_function.cpp) ----
 
   // Handles a function's introducer.
@@ -1482,13 +1680,4 @@ public enum StateKind {
   //   1. Statement
   //   2. StatementScopeLoop
   StatementScopeLoop,
-
-
-  // Plugin-only: a declaration whose introducer is recognized but whose handler isn't ported yet.
-  // Skips to the likely end of the declaration without an error.
-  //
-  // fn F() { ... }
-  //    ^~~~~~~~~~~
-  //   (state done)
-  UnportedDecl,
 }

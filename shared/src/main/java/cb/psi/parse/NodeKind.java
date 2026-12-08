@@ -40,12 +40,6 @@ public final class NodeKind extends IElementType {
   // ---- Plugin-only ----
 
   /**
-   * A declaration whose introducer is recognized but whose handler isn't ported yet. Its tokens are
-   * skipped without an error. Removed once all declarations are ported.
-   */
-  public static final NodeKind UnportedDecl = new NodeKind("UnportedDecl");
-
-  /**
    * A struct pattern, `{...}`, which is skipped as a group because struct patterns aren't ported yet.
    * Stands for Carbon's StructPattern. Removed once they are ported.
    */
@@ -348,6 +342,33 @@ public final class NodeKind extends IElementType {
   public static final NodeKind ImplTypeAs = new NodeKind("ImplTypeAs");
   public static final NodeKind ImplDefaultSelfAs = new NodeKind("ImplDefaultSelfAs");
 
+  // ---- Other declarations ----
+  public static final NodeKind AdaptIntroducer = new NodeKind("AdaptIntroducer");
+  public static final NodeKind AdaptDecl = new NodeKind("AdaptDecl");
+  public static final NodeKind BaseIntroducer = new NodeKind("BaseIntroducer");
+  public static final NodeKind BaseColon = new NodeKind("BaseColon");
+  public static final NodeKind BaseDecl = new NodeKind("BaseDecl");
+  public static final NodeKind ChoiceIntroducer = new NodeKind("ChoiceIntroducer");
+  public static final NodeKind ChoiceDefinitionStart = new NodeKind("ChoiceDefinitionStart");
+  public static final NodeKind ChoiceDefinition = new NodeKind("ChoiceDefinition");
+  public static final NodeKind ChoiceAlternativeListComma = new NodeKind("ChoiceAlternativeListComma");
+  public static final NodeKind FriendIntroducer = new NodeKind("FriendIntroducer");
+  public static final NodeKind FriendDecl = new NodeKind("FriendDecl");
+  public static final NodeKind InlineIntroducer = new NodeKind("InlineIntroducer");
+  public static final NodeKind InlineImportBody = new NodeKind("InlineImportBody");
+  public static final NodeKind InlineCppDecl = new NodeKind("InlineCppDecl");
+  public static final NodeKind MatchFirstIntroducer = new NodeKind("MatchFirstIntroducer");
+  public static final NodeKind MatchFirstDefinitionStart = new NodeKind("MatchFirstDefinitionStart");
+  public static final NodeKind MatchFirst = new NodeKind("MatchFirst");
+  public static final NodeKind ObserveIntroducer = new NodeKind("ObserveIntroducer");
+  public static final NodeKind ObserveEqualEqual = new NodeKind("ObserveEqualEqual");
+  public static final NodeKind ObserveImpls = new NodeKind("ObserveImpls");
+  public static final NodeKind ObserveDecl = new NodeKind("ObserveDecl");
+  public static final NodeKind RequireIntroducer = new NodeKind("RequireIntroducer");
+  public static final NodeKind RequireTypeImpls = new NodeKind("RequireTypeImpls");
+  public static final NodeKind RequireDefaultSelfImpls = new NodeKind("RequireDefaultSelfImpls");
+  public static final NodeKind RequireDecl = new NodeKind("RequireDecl");
+
   // ---- Functions ----
   public static final NodeKind FunctionIntroducer = new NodeKind("FunctionIntroducer");
   public static final NodeKind ReturnType = new NodeKind("ReturnType");
@@ -413,7 +434,6 @@ public final class NodeKind extends IElementType {
   public static final NodeKind ExportDecl = new NodeKind("ExportDecl");
 
   public static final NodeKind InlineImportSpecifier = new NodeKind("InlineImportSpecifier");
-  public static final NodeKind InlineImportBody = new NodeKind("InlineImportBody");
 
   // ---- Modifiers ----
   public static final NodeKind ExternModifierWithLibrary = new NodeKind("ExternModifierWithLibrary");

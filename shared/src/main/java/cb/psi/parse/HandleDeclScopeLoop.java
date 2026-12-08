@@ -32,15 +32,10 @@ final class HandleDeclScopeLoop {
 
   // Carbon: ApplyIntroducer.
   private static void applyIntroducer(@NotNull Context context, @NotNull Context.State state,
-                                      @Nullable NodeKind introducerKind, @NotNull StateKind nextStateKind) {
+                                      @NotNull NodeKind introducerKind, @NotNull StateKind nextStateKind) {
     // Carbon replaces the placeholder node with the introducer node. In PSI the introducer node can
     // only be at the introducer token, which is after the modifiers.
-    if (introducerKind != null) {
-      context.addLeafNode(introducerKind);
-    }
-    else {
-      context.consume();
-    }
+    context.addLeafNode(introducerKind);
     // Reuse state here to retain its subtree start.
     context.pushState(state, nextStateKind);
   }
@@ -68,8 +63,7 @@ final class HandleDeclScopeLoop {
   private static final DeclIntroducerInfo UNRECOGNIZED =
     new DeclIntroducerInfo(DeclIntroducerKind.Unrecognized, null, null);
 
-  // Carbon: the DeclIntroducers table. Introducers whose handlers aren't ported yet go to
-  // UnportedDecl.
+  // Carbon: the DeclIntroducers table.
   private static @NotNull DeclIntroducerInfo declIntroducer(@Nullable IElementType token, @NotNull DeclContextKind contextKind) {
     if (token == CbToken.Package) {
       return packaging(NodeKind.PackageIntroducer, StateKind.Package);
@@ -118,21 +112,32 @@ final class HandleDeclScopeLoop {
     if (token == CbToken.Namespace) {
       return nonPackaging(NodeKind.NamespaceStart, StateKind.Namespace);
     }
-    if (token == CbToken.Adapt ||
-        token == CbToken.Base ||
-        token == CbToken.Choice ||
-        token == CbToken.Friend ||
-        token == CbToken.MatchFirst ||
-        token == CbToken.Observe ||
-        token == CbToken.Require ||
-        token == CbToken.Inline) {
-      return UNPORTED;
+    if (token == CbToken.Adapt) {
+      return nonPackaging(NodeKind.AdaptIntroducer, StateKind.AdaptAfterIntroducer);
+    }
+    if (token == CbToken.Base) {
+      return nonPackaging(NodeKind.BaseIntroducer, StateKind.BaseAfterIntroducer);
+    }
+    if (token == CbToken.Choice) {
+      return nonPackaging(NodeKind.ChoiceIntroducer, StateKind.ChoiceIntroducer);
+    }
+    if (token == CbToken.Friend) {
+      return nonPackaging(NodeKind.FriendIntroducer, StateKind.FriendDecl);
+    }
+    if (token == CbToken.MatchFirst) {
+      return nonPackaging(NodeKind.MatchFirstIntroducer, StateKind.MatchFirst);
+    }
+    if (token == CbToken.Observe) {
+      return nonPackaging(NodeKind.ObserveIntroducer, StateKind.ObserveAfterIntroducer);
+    }
+    if (token == CbToken.Require) {
+      return nonPackaging(NodeKind.RequireIntroducer, StateKind.RequireAfterIntroducer);
+    }
+    if (token == CbToken.Inline) {
+      return nonPackaging(NodeKind.InlineIntroducer, StateKind.InlineDeclAfterIntroducer);
     }
     return UNRECOGNIZED;
   }
-
-  private static final DeclIntroducerInfo UNPORTED =
-    new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, null, StateKind.UnportedDecl);
 
   private static @NotNull DeclIntroducerInfo nonPackaging(@NotNull NodeKind nodeKind, @NotNull StateKind stateKind) {
     return new DeclIntroducerInfo(DeclIntroducerKind.NonPackagingDecl, nodeKind, stateKind);
@@ -171,7 +176,7 @@ final class HandleDeclScopeLoop {
       return false;
     }
 
-    assert info.stateKind() != null;
+    assert info.nodeKind() != null && info.stateKind() != null;
     applyIntroducer(context, state, info.nodeKind(), info.stateKind());
     return true;
   }
