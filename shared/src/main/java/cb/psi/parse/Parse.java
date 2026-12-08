@@ -151,6 +151,11 @@ public final class Parse {
         case WhereFinish -> HandleRequirement.handleWhereFinish(context);
         case WhereAssignment -> HandleWhere.handleWhereAssignment(context);
         case WhereAssignmentDecl -> HandleWhere.handleWhereAssignmentDecl(context);
+        case ImplAfterIntroducer -> HandleImpl.handleImplAfterIntroducer(context);
+        case ImplAfterForall -> HandleImpl.handleImplAfterForall(context);
+        case ImplBeforeAs -> HandleImpl.handleImplBeforeAs(context);
+        case DeclOrDefinitionAsImpl -> HandleDeclDefinition.handleDeclOrDefinitionAsImpl(context);
+        case DeclDefinitionFinishAsImpl -> HandleDeclDefinition.handleDeclDefinitionFinishAsImpl(context);
         case FunctionIntroducer -> HandleFunction.handleFunctionIntroducer(context);
         case FunctionAfterParams -> HandleFunction.handleFunctionAfterParams(context);
         case ReturnTypeOrFormExpr -> HandleFunction.handleReturnTypeOrFormExpr(context);

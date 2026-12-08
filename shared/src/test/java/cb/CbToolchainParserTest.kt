@@ -60,6 +60,7 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   fun testGenericsDeducedParams() = checkDirectory("generics/deduced_params")
   fun testGenericsGenericParams() = checkDirectory("generics/generic_params")
   fun testGenericsParams() = checkDirectory("generics/params")
+  fun testGenericsImpl() = checkDirectory("generics/impl")
   fun testOperators() = checkDirectory("operators")
   fun testMemberAccess() = checkDirectory("member_access")
   fun testIndex() = checkDirectory("index")
@@ -297,6 +298,13 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     private const val UNPAIRED_BRACKETS =
       "brackets may be unpaired: Carbon's lexer inserts recovery tokens for a missing closing bracket"
 
+    private const val STRAY_CLOSE_BRACE =
+      "a stray `}` at file level is an error element (Parse.parse), not an InvalidParseSubtree: Carbon's lexer " +
+        "makes it an error token"
+
+    private const val MATCH_FIRST_NOT_PORTED =
+      "`match_first` not ported: the skipped UnportedDecl takes the `;`, where Carbon adds an EmptyDecl"
+
     private const val MATCH_NOT_PORTED =
       "`match` not ported: Carbon's recovery for the skipped UnportedStatement takes in the next statement"
 
@@ -331,6 +339,8 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       "basics/fail_missing_token_locations.carbon / fail_expr_at_line_end.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
       "basics/fail_bracket_recovery.carbon" to inside(UNPAIRED_BRACKETS),
       "match/fail_missing_cases_block.carbon" to inside(MATCH_NOT_PORTED),
+      "generics/impl/match_first.carbon / fail_missing_braces.carbon" to atTopLevel(MATCH_FIRST_NOT_PORTED),
+      "generics/impl/match_first.carbon / fail_missing_open_brace.carbon" to atTopLevel(STRAY_CLOSE_BRACE),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")

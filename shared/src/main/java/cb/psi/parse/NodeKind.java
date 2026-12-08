@@ -339,6 +339,15 @@ public final class NodeKind extends IElementType {
   public static final NodeKind PackExpansionStatement = new NodeKind("PackExpansionStatement");
   public static final NodeKind ReturnedModifier = new NodeKind("ReturnedModifier");
 
+  // ---- Impl ----
+  public static final NodeKind ImplIntroducer = new NodeKind("ImplIntroducer");
+  public static final NodeKind ImplDefinitionStart = new NodeKind("ImplDefinitionStart");
+  public static final NodeKind ImplDefinition = new NodeKind("ImplDefinition");
+  public static final NodeKind ImplDecl = new NodeKind("ImplDecl");
+  public static final NodeKind Forall = new NodeKind("Forall");
+  public static final NodeKind ImplTypeAs = new NodeKind("ImplTypeAs");
+  public static final NodeKind ImplDefaultSelfAs = new NodeKind("ImplDefaultSelfAs");
+
   // ---- Functions ----
   public static final NodeKind FunctionIntroducer = new NodeKind("FunctionIntroducer");
   public static final NodeKind ReturnType = new NodeKind("ReturnType");

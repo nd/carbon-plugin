@@ -66,9 +66,8 @@ public enum StateKind {
   // class/impl/interface/constraint name ( <...> ) <???>
   //                                                ^
   //   (state done)
-  //
-  // Not ported yet: the Impl variant (`impl` needs expressions).
   DeclOrDefinitionAsClass,
+  DeclOrDefinitionAsImpl,
   DeclOrDefinitionAsInterface,
   DeclOrDefinitionAsNamedConstraint,
 
@@ -78,6 +77,7 @@ public enum StateKind {
   //                                               ^
   //   (state done)
   DeclDefinitionFinishAsClass,
+  DeclDefinitionFinishAsImpl,
   DeclDefinitionFinishAsInterface,
   DeclDefinitionFinishAsNamedConstraint,
 
@@ -1322,6 +1322,47 @@ public enum StateKind {
   //
   // Not ported yet: dispatched to Unported.handleUnportedMatch.
   MatchIntroducer,
+
+  // ---- Impl (handle_impl.cpp) ----
+
+  // Handles processing of an `impl...as` declaration after the introducer.
+  //
+  // impl forall [ <...>
+  //      ^~~~~~
+  //   1. PatternListAsImplicit
+  //   2. ImplAfterForall
+  //   3. DeclOrDefinitionAsImpl
+  // impl as <...>
+  //      ^~
+  //   1. Expr
+  //   2. DeclOrDefinitionAsImpl
+  // impl TypeExpression as <...>
+  //     ^
+  //   1. Expr
+  //   2. ImplBeforeAs
+  //   3. DeclOrDefinitionAsImpl
+  ImplAfterIntroducer,
+
+  // Handles processing of an `impl forall` declaration after the implicit
+  // parameter list.
+  //
+  // impl forall [ <...> ] as <...>
+  //                       ^~
+  //   1. Expr
+  // impl forall [ <...> ] TypeExpression as <...>
+  //                      ^
+  //   1. Expr
+  //   2. ImplBeforeAs
+  ImplAfterForall,
+
+  // Handles processing of the `as` in an `impl` declaration after the type
+  // expression.
+  //
+  // impl TypeExpression as <...>
+  //                     ^~
+  //   1. Expr
+  ImplBeforeAs,
+
 
   // ---- Functions (handle_function.cpp) ----
 

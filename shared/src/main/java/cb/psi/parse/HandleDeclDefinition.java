@@ -53,6 +53,11 @@ final class HandleDeclDefinition {
                            StateKind.DeclDefinitionFinishAsClass);
   }
 
+  static void handleDeclOrDefinitionAsImpl(@NotNull Context context) {
+    handleDeclOrDefinition(context, NodeKind.ImplDecl, NodeKind.ImplDefinitionStart,
+                           StateKind.DeclDefinitionFinishAsImpl);
+  }
+
   static void handleDeclOrDefinitionAsInterface(@NotNull Context context) {
     handleDeclOrDefinition(context, NodeKind.InterfaceDecl, NodeKind.InterfaceDefinitionStart,
                            StateKind.DeclDefinitionFinishAsInterface);
@@ -78,6 +83,10 @@ final class HandleDeclDefinition {
 
   static void handleDeclDefinitionFinishAsClass(@NotNull Context context) {
     handleDeclDefinitionFinish(context, NodeKind.ClassDefinition);
+  }
+
+  static void handleDeclDefinitionFinishAsImpl(@NotNull Context context) {
+    handleDeclDefinitionFinish(context, NodeKind.ImplDefinition);
   }
 
   static void handleDeclDefinitionFinishAsInterface(@NotNull Context context) {
