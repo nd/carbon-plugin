@@ -214,7 +214,6 @@ public enum StateKind {
   // ^
   //   (state done)
   //
-  // Not ported yet: `array`, `form`, `typeof` and lambdas, which are skipped as UnportedExpr.
   ExprInPostfix,
 
   // Handles looping through elements following the initial postfix expression,
@@ -1560,6 +1559,173 @@ public enum StateKind {
   //                                                  ^
   //   (state done)
   RequireDecl,
+
+
+  // ---- Array, typeof, form literal and lambda expressions (handle_array_expr.cpp,
+  // handle_typeof_expr.cpp, handle_form_literal.cpp, handle_lambda.cpp) ----
+
+  // Handles the array keyword and opening paren in an array expression.
+  //
+  // array(T, N)
+  // ^~~~~~
+  //   1. Expr
+  //   2. ArrayExprComma
+  ArrayExpr,
+
+  // Handles ',' in an array expression.
+  //
+  // array(T, N)
+  //        ^
+  //   1. Expr
+  //   2. ArrayExprFinish
+  ArrayExprComma,
+
+  // Handles finishing the array expression.
+  //
+  // array(T, N)
+  //           ^
+  //   (state done)
+  ArrayExprFinish,
+
+  // Handles the `typeof` keyword and opening paren in a `typeof` expression.
+  //
+  // typeof(x)
+  // ^~~~~~~
+  //   1. Expr
+  //   2. TypeOfExprFinish
+  TypeOfExpr,
+
+  // Handles finishing the `typeof` expression.
+  //
+  // typeof(x)
+  //         ^
+  //   (state done)
+  TypeOfExprFinish,
+
+  // Handles the start of a form literal.
+  //
+  // form ( <...>
+  // ^~~~~~
+  //   1. PrimitiveForm
+  //   2. FormLiteralFinish
+  //
+  // form <???>
+  // ^~~~
+  //   1. FormLiteralFinish
+  FormLiteral,
+
+  // Handles the category modifier and type of a form literal.
+  //
+  // form ( val <...>
+  //        ^~~
+  // form ( var <...>
+  //        ^~~
+  // form ( ref <...>
+  //        ^~~
+  // form ( <???>
+  //       ^
+  //   1. Expr
+  //   2. PrimitiveFormFinish
+  PrimitiveForm,
+
+  // Handles the end of a form literal.
+  //
+  // form ( <...> )
+  //              ^
+  // form ( <???> )
+  //        ^~~~~~~
+  // form <???>
+  //     ^
+  //   (state done)
+  FormLiteralFinish,
+
+  // Handles a lambda's introducer.
+  //
+  // fn <...>
+  //   ^
+  //   1. LambdaIntroducer
+  //   2. LambdaAfterIntroducer
+  LambdaIntroducer,
+
+  // Handles processing of a lambda after the introducer.
+  //
+  // fn [ <...> ] <...>
+  //    ^
+  //   1. PatternListAsImplicit
+  //   2. LambdaAfterImplicitParams
+  //
+  // fn ( <...> ) <...>
+  //    ^
+  //   1. PatternListAsExplicit
+  //   2. LambdaAfterParams
+  //
+  // fn <...>
+  //   ^
+  //   1. LambdaAfterParams
+  LambdaAfterIntroducer,
+
+  // Handles processing of a lambda after implicit parameters.
+  //
+  // fn [ <...> ] ( <...> ) <...>
+  //              ^
+  //   1. PatternListAsExplicit
+  //   2. LambdaAfterParams
+  //
+  // fn [ <...> ] <...>
+  //             ^
+  //   1. LambdaAfterParams
+  LambdaAfterImplicitParams,
+
+  // Handles processing of a lambda after optional parameters.
+  //
+  // fn <...> -> <...>
+  //          ^
+  //   1. ReturnTypeOrFormExpr  (Reused)
+  //   2. FunctionReturnTypeFinish
+  //   3. LambdaBody
+  //
+  // fn <...> ->? <...>
+  //          ^
+  //   1. FunctionReturnFormFinish
+  //   2. LambdaBody
+  //
+  // fn <...> => <...>
+  //          ^
+  //   1. Expr
+  //   2. LambdaTerseBodyFinish
+  //
+  // fn <...> { <...> }
+  //          ^
+  //   1. StatementScopeLoop
+  //   2. LambdaBodyFinish
+  LambdaAfterParams,
+
+  // Handles processing of a lambda body.
+  //
+  // fn <...> -> <...> { <...> }
+  //                   ^
+  //   1. StatementScopeLoop
+  //   2. LambdaBodyFinish
+  //
+  // fn <...> -> <...> => <...>
+  //                   ^
+  //   1. Expr
+  //   2. LambdaTerseBodyFinish
+  LambdaBody,
+
+  // Finishes a lambda expression.
+  //
+  // fn <...> }
+  //           ^
+  //   (state done)
+  LambdaBodyFinish,
+
+  // Finishes a lambda expression with a terse body.
+  //
+  // fn <...> => expr
+  //                 ^
+  //   (state done)
+  LambdaTerseBodyFinish,
 
 
   // ---- Functions (handle_function.cpp) ----

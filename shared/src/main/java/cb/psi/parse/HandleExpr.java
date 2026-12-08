@@ -26,8 +26,8 @@ import org.jetbrains.annotations.Nullable;
  * The loop states keep an open marker at the start of the expression, which the next node closes
  * around the nodes added so far: see {@link Context#wrapPrecedingNodes}.
  * <p>
- * Not ported yet: {@code array}, {@code form}, {@code typeof} and lambdas, which are skipped as
- * UnportedExpr.
+ * The primary expressions with their own states are in HandleArrayExpr, HandleFormLiteral,
+ * HandleTypeofExpr, HandleLambda, HandleParenExpr and HandleBraceExpr.
  */
 final class HandleExpr {
 
@@ -131,30 +131,49 @@ final class HandleExpr {
       return;
     }
 
-    // Carbon: the `Fn` case, a lambda, which isn't ported yet.
-    //
     // IDE-specific: `fn` is a lambda only if it continues the line of the token before it. While
     // typing, a `fn` which starts a new line is more likely to start the next declaration, and is a
     // missing expression below.
-    boolean lambda = tokenKind == CbToken.Fn && context.positionContinues(context.previousToken());
-    if (lambda || Unported.UNPORTED_EXPR_STARTS.contains(tokenKind)) {
-      // Not ported yet: the rest of the expression is skipped. Carbon pushes the loop state after a
-      // primary expression with its own states, so it's pushed here too; it finds the end of the
-      // expression.
-      PsiBuilder.Marker unported = context.builder().mark();
-      Unported.skipRestOfExpr(context, context.position());
-      unported.done(NodeKind.UnportedExpr);
+    if (tokenKind == CbToken.Fn && context.positionContinues(context.previousToken())) {
       context.pushState(state);
+      context.pushStateWithSubtreeStart(StateKind.LambdaIntroducer);
+      return;
+    }
+
+    // These states add their node around the whole expression, so they're pushed with a marker before
+    // the keyword.
+    if (tokenKind == CbToken.Array) {
+      context.pushState(state);
+      context.pushStateWithSubtreeStart(StateKind.ArrayExpr);
+      return;
+    }
+    if (tokenKind == CbToken.Form) {
+      context.pushState(state);
+      context.pushStateWithSubtreeStart(StateKind.FormLiteral);
+      return;
+    }
+    if (tokenKind == CbToken.TypeOf) {
+      context.pushState(state);
+      context.pushStateWithSubtreeStart(StateKind.TypeOfExpr);
       return;
     }
 
     // Carbon: the `default` case. Carbon diagnoses it unless the lexer already did (an Error token).
-    //
-    // Not ported yet: Carbon puts the error at the token when the expression starts a statement.
-    // There are no statements yet.
     boolean inPattern = context.stateKindFromTop(0) == StateKind.ExprLoop &&
                         context.stateKindFromTop(1) == StateKind.ExprPattern;
-    context.errorAfterPreviousToken(inPattern ? "expected pattern" : "expected expression");
+    // The missing expression goes after the token before it, unless it
+    // starts a statement. Then the token before it ends another statement,
+    // and the statement starts at the token found in the expression's
+    // place.
+    boolean startsStatement = context.stateKindFromTop(0) == StateKind.ExprLoop &&
+                              context.stateKindFromTop(1) == StateKind.ExprStatementFinish;
+    String message = inPattern ? "expected pattern" : "expected expression";
+    if (startsStatement) {
+      context.errorAtPosition(message);
+    }
+    else {
+      context.errorAfterPreviousToken(message);
+    }
 
     // Add a node to keep the parse tree balanced.
     context.addInvalidParse();

@@ -645,8 +645,12 @@ FILE
     CbPsiElement(AliasInitializer)
       PsiElement(Equal)('=')
     PsiWhiteSpace(' ')
-    CbPsiElement(UnportedExpr)
-      PsiElement(Fn)('fn')
+    CbPsiElement(Lambda)
+      CbPsiElement(LambdaDefinitionStart)
+        CbPsiElement(LambdaIntroducer)
+          PsiElement(Fn)('fn')
+        PsiErrorElement:expected `->`, `=>`, or `{`
+          <empty list>
     PsiElement(Semi)(';')
   PsiWhiteSpace('\n')
   CbPsiElement(Alias)

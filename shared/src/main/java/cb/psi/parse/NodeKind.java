@@ -46,14 +46,6 @@ public final class NodeKind extends IElementType {
   public static final NodeKind UnportedPattern = new NodeKind("UnportedPattern");
 
   /**
-   * An expression, or the rest of one, which is skipped because its syntax isn't ported yet. Stands
-   * for any Carbon expression subtree. When ported syntax comes first, as in {@code a.b + c}, the node
-   * contains the ported part: {@code UnportedExpr(MemberAccessExpr(a.b) + c)}. Removed once
-   * expressions are ported.
-   */
-  public static final NodeKind UnportedExpr = new NodeKind("UnportedExpr");
-
-  /**
    * A {@code match} statement, which is skipped because {@code match} isn't ported yet. Stands for
    * Carbon's MatchStatement. Removed once it is ported.
    */
@@ -368,6 +360,23 @@ public final class NodeKind extends IElementType {
   public static final NodeKind RequireTypeImpls = new NodeKind("RequireTypeImpls");
   public static final NodeKind RequireDefaultSelfImpls = new NodeKind("RequireDefaultSelfImpls");
   public static final NodeKind RequireDecl = new NodeKind("RequireDecl");
+
+  // ---- Array, typeof, form literal and lambda expressions ----
+  public static final NodeKind ArrayExprKeyword = new NodeKind("ArrayExprKeyword");
+  public static final NodeKind ArrayExprOpenParen = new NodeKind("ArrayExprOpenParen");
+  public static final NodeKind ArrayExprComma = new NodeKind("ArrayExprComma");
+  public static final NodeKind ArrayExpr = new NodeKind("ArrayExpr");
+  public static final NodeKind TypeOfExprKeyword = new NodeKind("TypeOfExprKeyword");
+  public static final NodeKind TypeOfExprOpenParen = new NodeKind("TypeOfExprOpenParen");
+  public static final NodeKind TypeOfExpr = new NodeKind("TypeOfExpr");
+  public static final NodeKind FormLiteralKeyword = new NodeKind("FormLiteralKeyword");
+  public static final NodeKind FormLiteralOpenParen = new NodeKind("FormLiteralOpenParen");
+  public static final NodeKind FormLiteral = new NodeKind("FormLiteral");
+  public static final NodeKind LambdaIntroducer = new NodeKind("LambdaIntroducer");
+  public static final NodeKind LambdaDefinitionStart = new NodeKind("LambdaDefinitionStart");
+  public static final NodeKind Lambda = new NodeKind("Lambda");
+  public static final NodeKind LambdaTerseDefinitionStart = new NodeKind("LambdaTerseDefinitionStart");
+  public static final NodeKind LambdaTerseDefinition = new NodeKind("LambdaTerseDefinition");
 
   // ---- Functions ----
   public static final NodeKind FunctionIntroducer = new NodeKind("FunctionIntroducer");
