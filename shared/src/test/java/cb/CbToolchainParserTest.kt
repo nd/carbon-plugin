@@ -29,8 +29,7 @@ import java.io.File
  * themselves. And they must still differ: an entry which no longer differs fails the test, so the
  * list can't go stale.
  *
- * A node for unported syntax (`UnportedPattern`, `UnportedStatement`) matches any node at its
- * position.
+ * A node for unported syntax (`UnportedStatement`) matches any node at its position.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
  * side, so a failure shows as a single diff.
@@ -244,8 +243,8 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
 
   /**
    * Renders both trees, walking them side by side. Where the plugin has a node for unported syntax
-   * (`UnportedPattern`, `UnportedStatement`), the expected node at the same position is rendered
-   * with the same name and without children, so it doesn't show as a difference.
+   * (`UnportedStatement`), the expected node at the same position is rendered with the same name and
+   * without children, so it doesn't show as a difference.
    */
   private fun renderPair(expected: List<Node>, actual: List<Node>, topLevelOnly: Boolean): Pair<String, String> {
     val e = StringBuilder()
@@ -341,7 +340,7 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
-    private val UNPORTED = setOf(NodeKind.UnportedPattern.debugName, NodeKind.UnportedStatement.debugName)
+    private val UNPORTED = setOf(NodeKind.UnportedStatement.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }
 }

@@ -78,6 +78,10 @@ class CbParserTest : ParsingTestCase("parser", "carbon", CbParserDefinition()) {
     doTest()
   }
 
+  fun testStructPatterns() {
+    doTest()
+  }
+
   fun testPatterns() {
     doTest()
   }

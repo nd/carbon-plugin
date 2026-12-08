@@ -40,12 +40,6 @@ public final class NodeKind extends IElementType {
   // ---- Plugin-only ----
 
   /**
-   * A struct pattern, `{...}`, which is skipped as a group because struct patterns aren't ported yet.
-   * Stands for Carbon's StructPattern. Removed once they are ported.
-   */
-  public static final NodeKind UnportedPattern = new NodeKind("UnportedPattern");
-
-  /**
    * A {@code match} statement, which is skipped because {@code match} isn't ported yet. Stands for
    * Carbon's MatchStatement. Removed once it is ported.
    */
@@ -232,6 +226,14 @@ public final class NodeKind extends IElementType {
   public static final NodeKind FormBindingPattern = new NodeKind("FormBindingPattern");
   /** `self` without a type. */
   public static final NodeKind SelfBindingPattern = new NodeKind("SelfBindingPattern");
+  /** The `{` of a struct pattern. */
+  public static final NodeKind StructPatternStart = new NodeKind("StructPatternStart");
+  /** `.a = pattern`: the StructFieldDesignator, the `=` and the pattern. */
+  public static final NodeKind StructPatternDesignatedField = new NodeKind("StructPatternDesignatedField");
+  /** A `_` field in a struct pattern, `{.a = x, _}`. */
+  public static final NodeKind PatternListUnderscoreField = new NodeKind("PatternListUnderscoreField");
+  /** `{.a = x, b: i32}`: the StructPatternStart, the fields and commas, and the `}`. */
+  public static final NodeKind StructPattern = new NodeKind("StructPattern");
   public static final NodeKind StructPatternFieldLetBindingPattern = new NodeKind("StructPatternFieldLetBindingPattern");
   public static final NodeKind StructPatternFieldVarBindingPattern = new NodeKind("StructPatternFieldVarBindingPattern");
 

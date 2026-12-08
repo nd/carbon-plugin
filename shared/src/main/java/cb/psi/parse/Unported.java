@@ -24,15 +24,4 @@ final class Unported {
     context.skipMatchingGroup();
     context.addNode(state, NodeKind.UnportedStatement);
   }
-
-  /**
-   * Skips a struct pattern, {@code {...}}, as one group. Stands for Carbon's HandlePatternListAsStruct.
-   * The state's subtree start is at the {@code {}.
-   */
-  static void handleUnportedStructPattern(@NotNull Context context) {
-    Context.State state = context.popState();
-    boolean skipped = context.skipMatchingGroup();
-    assert skipped : "a struct pattern starts at an opening bracket";
-    context.addNode(state, NodeKind.UnportedPattern);
-  }
 }

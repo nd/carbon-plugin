@@ -832,8 +832,6 @@ public enum StateKind {
   //   1. PatternListElementAsStruct
   //   2. PatternListFinishAsStruct
   PatternListAsTuple,
-  // Not ported yet: struct patterns, which Unported.handleUnportedStructPattern skips as
-  // UnportedPattern.
   PatternListAsStruct,
   PatternListAsExplicit,
   PatternListAsImplicit,
@@ -860,6 +858,7 @@ public enum StateKind {
   //  1. StructPatternUnderscore
   //  2. PatternListElementFinishAsStruct
   PatternListElementAsTuple,
+  PatternListElementAsStruct,
   PatternListElementAsExplicit,
   PatternListElementAsImplicit,
 
@@ -911,6 +910,7 @@ public enum StateKind {
   //      ^
   //   (state done)
   PatternListElementFinishAsTuple,
+  PatternListElementFinishAsStruct,
   PatternListElementFinishAsExplicit,
   PatternListElementFinishAsImplicit,
 
@@ -925,8 +925,54 @@ public enum StateKind {
   //   (state done)
   PatternListFinishAsParen,
   PatternListFinishAsTuple,
+  PatternListFinishAsStruct,
   PatternListFinishAsExplicit,
   PatternListFinishAsImplicit,
+
+
+  //
+  // <...> ,
+  //      ^
+  //   (state done)
+  //
+  // <...> }
+  //      ^
+  //   (state done)
+  StructPatternDesignatedFieldFinish,
+
+  // Handles a struct pattern parameter after the initial designator.
+  // .foo = <...>
+  //      ^
+  //   1. Pattern
+  //   2. StructPatternDesignatedFieldFinish
+  //
+  // .foo <???> = <...>
+  //      ^~~~~~~
+  //   1. Pattern
+  //   2. StructPatternDesignatedFieldFinish
+  //
+  // .foo <???> , <...>
+  //      ^~~~~~
+  //   1. StructPatternDesignatedFieldFinish
+  //
+  // .foo <???> } <...>
+  //      ^~~~~~
+  //   1. StructPatternDesignatedFieldFinish
+  StructPatternFieldAfterDesignator,
+
+  // Handles the processing of an '_' element in a struct pattern
+  //  _ }
+  //  ^
+  //   (state done)
+  //
+  //  _ : <???>
+  // ^
+  // 1. BindingPattern
+  //
+  //  _ :? <???>
+  // ^
+  // 1. BindingPattern
+  StructPatternUnderscore,
 
 
   // ---- If expressions (handle_if_expr.cpp) ----
