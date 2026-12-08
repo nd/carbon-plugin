@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
  * Port of carbon-lang/toolchain/parse/handle_var.cpp: {@code var} declarations, and {@code var}
  * inside a pattern.
  * <p>
- * Not ported yet: {@code returned var}, which is a statement.
  */
 final class HandleVar {
 
@@ -22,8 +21,35 @@ final class HandleVar {
    * start of the pattern; the declaration's marker stays with VarFinish.
    */
   static void handleVarAsRegular(@NotNull Context context) {
-    Context.State state = context.popState();
+    handleVar(context, context.popState());
+  }
 
+  /**
+   * Handles VarAsReturned. The state's subtree start is at the {@code returned}, for the VariableDecl
+   * node.
+   * <p>
+   * IDE-specific: Carbon adds the ReturnedModifier node after the VariableIntroducer one, as it does
+   * for all modifiers; here it's in text order, before it.
+   */
+  static void handleVarAsReturned(@NotNull Context context) {
+    Context.State state = context.popState();
+    int returnedToken = context.position();
+
+    if (context.positionKind(1) != CbToken.Var) {
+      context.consume();
+      context.errorAfterPreviousToken("expected `var` after `returned`");
+      context.skipPastLikelyEnd(returnedToken);
+      context.addNode(state, NodeKind.EmptyDecl);
+      return;
+    }
+
+    context.addLeafNode(NodeKind.ReturnedModifier);
+    context.addLeafNode(NodeKind.VariableIntroducer);
+    handleVar(context, state);
+  }
+
+  // Handles VarAs(Regular|Returned).
+  private static void handleVar(@NotNull Context context, @NotNull Context.State state) {
     // The finished variable declaration will start at the `var` or `returned`.
     context.pushState(state, StateKind.VarFinish);
 

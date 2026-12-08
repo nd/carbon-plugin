@@ -25,24 +25,16 @@ final class Unported {
   }
 
   /**
-   * Skips the statements of a function body, after its {@code {}, up to the {@code }} which closes
-   * the body, or to the end of file. Stands for Carbon's HandleStatementScopeLoop. Bracket groups are
-   * skipped as a whole, so the {@code }} of a nested block doesn't end the body. The skipped tokens
-   * become one UnportedStatements node, unless there are none.
+   * Skips a {@code match} statement: the {@code match}, its parenthesized condition and its braced
+   * body, each bracket group as a whole. Stands for Carbon's HandleMatchIntroducer. The state's
+   * subtree start is at the {@code match}.
    */
-  static void handleUnportedStatementScope(@NotNull Context context) {
-    context.popState();
-    if (context.atEnd() || context.positionIs(CbToken.CloseCurlyBrace)) {
-      return;
-    }
-    PsiBuilder.Marker statements = context.builder().mark();
-    do {
-      if (!context.skipMatchingGroup()) {
-        context.consume();
-      }
-    }
-    while (!context.atEnd() && !context.positionIs(CbToken.CloseCurlyBrace));
-    statements.done(NodeKind.UnportedStatements);
+  static void handleUnportedMatch(@NotNull Context context) {
+    Context.State state = context.popState();
+    context.consume();
+    context.skipMatchingGroup();
+    context.skipMatchingGroup();
+    context.addNode(state, NodeKind.UnportedStatement);
   }
 
   /**

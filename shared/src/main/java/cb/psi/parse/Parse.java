@@ -160,7 +160,33 @@ public final class Parse {
         case FunctionSignatureFinish -> HandleFunction.handleFunctionSignatureFinish(context);
         case FunctionDefinitionFinish -> HandleFunction.handleFunctionDefinitionFinish(context);
         case FunctionTerseBodyFinish -> HandleFunction.handleFunctionTerseBodyFinish(context);
-        case StatementScopeLoop -> Unported.handleUnportedStatementScope(context);
+        case StatementScopeLoop -> HandleStatement.handleStatementScopeLoop(context);
+        case Statement -> HandleStatement.handleStatement(context);
+        case StatementBreakFinish -> HandleStatement.handleStatementBreakFinish(context);
+        case StatementContinueFinish -> HandleStatement.handleStatementContinueFinish(context);
+        case StatementForHeader -> HandleStatement.handleStatementForHeader(context);
+        case StatementForHeaderIn -> HandleStatement.handleStatementForHeaderIn(context);
+        case StatementForHeaderFinish -> HandleStatement.handleStatementForHeaderFinish(context);
+        case StatementForFinish -> HandleStatement.handleStatementForFinish(context);
+        case StatementIf -> HandleStatement.handleStatementIf(context);
+        case StatementIfConditionFinish -> HandleStatement.handleStatementIfConditionFinish(context);
+        case StatementIfThenBlockFinish -> HandleStatement.handleStatementIfThenBlockFinish(context);
+        case StatementIfElseBlockFinish -> HandleStatement.handleStatementIfElseBlockFinish(context);
+        case StatementReturn -> HandleStatement.handleStatementReturn(context);
+        case StatementReturnFinish -> HandleStatement.handleStatementReturnFinish(context);
+        case StatementPackExpansionFinish -> HandleStatement.handleStatementPackExpansionFinish(context);
+        case StatementWhile -> HandleStatement.handleStatementWhile(context);
+        case StatementWhileConditionFinish -> HandleStatement.handleStatementWhileConditionFinish(context);
+        case StatementWhileBlockFinish -> HandleStatement.handleStatementWhileBlockFinish(context);
+        case CodeBlock -> HandleCodeBlock.handleCodeBlock(context);
+        case CodeBlockFinish -> HandleCodeBlock.handleCodeBlockFinish(context);
+        case ParenConditionAsIf -> HandleParenCondition.handleParenConditionAsIf(context);
+        case ParenConditionAsWhile -> HandleParenCondition.handleParenConditionAsWhile(context);
+        case ParenConditionFinishAsIf -> HandleParenCondition.handleParenConditionFinishAsIf(context);
+        case ParenConditionFinishAsWhile -> HandleParenCondition.handleParenConditionFinishAsWhile(context);
+        case ExprStatementFinish -> HandleExpr.handleExprStatementFinish(context);
+        case VarAsReturned -> HandleVar.handleVarAsReturned(context);
+        case MatchIntroducer -> Unported.handleUnportedMatch(context);
         case UnportedDecl -> Unported.handleUnportedDecl(context);
       }
     }

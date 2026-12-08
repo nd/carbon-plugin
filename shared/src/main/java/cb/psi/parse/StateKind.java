@@ -651,6 +651,7 @@ public enum StateKind {
   // ^~~~~~~~~~~~~~~~
   //   (state done)
   VarAsRegular,
+  VarAsReturned,
 
   // Handles `var` after the pattern, either followed by an initializer or the
   // semicolon.
@@ -1051,6 +1052,277 @@ public enum StateKind {
   WhereAssignmentDecl,
 
 
+  // ---- Statements (handle_statement.cpp, handle_code_block.cpp, handle_paren_condition.cpp) ----
+  //
+  // IDE-specific: StatementForHeaderFinish is pushed before StatementForHeaderIn, not by it, so that
+  // it can hold the marker of the ForHeader node while StatementForHeaderIn holds the ForIn one.
+
+  // Handles processing at the `{` on a typical code block.
+  //
+  // if (cond) {
+  //           ^
+  //   1. StatementScopeLoop
+  //   2. CodeBlockFinish
+  //
+  // if (cond) <???>
+  //          ^
+  //   1. Statement
+  //   2. CodeBlockFinish
+  CodeBlock,
+
+  // Handles processing at the `}` on a typical code block, after a statement
+  // scope is done.
+  //
+  // if (cond) { <...> }
+  //                   ^
+  //   (state done)
+  CodeBlockFinish,
+
+  // Handles the `;` for an expression statement, which is different from most
+  // keyword statements.
+  //
+  // expr ;
+  //      ^
+  // expr <???> ;
+  //      ^~~~~~~
+  //   (state done)
+  ExprStatementFinish,
+
+  // Handles the processing of a `(condition)` up through the expression.
+  //
+  // if/while/match {    (invalid)
+  //               ^
+  //   1. ParenConditionAs(If|While|Match)Finish
+  //
+  // if/while/match ( <...> )
+  //                ^
+  // if/while/match <???>
+  //               ^
+  //   1. Expr
+  //   2. ParenConditionAs(If|While|Match)Finish
+  ParenConditionAsIf,
+  ParenConditionAsWhile,
+
+  // Finishes the processing of a `(condition)` after the expression.
+  //
+  // if/while/match ( expr )
+  //                       ^
+  // if/while/match {
+  //               ^
+  // if/while/match <???> {
+  //                     ^
+  //   (state done)
+  ParenConditionFinishAsIf,
+  ParenConditionFinishAsWhile,
+
+  // Handles a single statement. While typically within a statement block, this
+  // can also be used for error recovery where we expect a statement block and
+  // are missing braces.
+  //
+  // break <...>
+  // ^~~~~
+  //   1. StatementBreakFinish
+  //
+  // continue <...>
+  // ^~~~~~~~
+  //   1. StatementContinueFinish
+  //
+  // for <...>
+  // ^~~
+  //   1. StatementForHeader
+  //   2. StatementForFinish
+  //
+  //  if <...>
+  // ^
+  //   1. StatementIf
+  //
+  //  return <...>
+  // ^
+  //   1. StatementReturn
+  //
+  //  returned <...>
+  // ^
+  //   1. VarAsReturned
+  //
+  //  while <...>
+  // ^
+  //   1. StatementWhile
+  //
+  //  <...>
+  // ^
+  //   1. Expr
+  //   2. ExprStatementFinish
+  //
+  //  match <...>
+  // ^
+  //   1. MatchIntroducer
+  //
+  // ... <...>
+  // ^~~
+  //   1. Statement
+  //   2. StatementPackExpansionFinish
+  //
+  //  <decl introducer or modifier>
+  // ^
+  //   1. Decl
+  Statement,
+
+  // Handles `break` processing at the `;`.
+  //
+  // break ;
+  //       ^
+  //   (state done)
+  StatementBreakFinish,
+
+  // Handles `continue` processing at the `;`.
+  //
+  // continue ;
+  //          ^
+  //   (state done)
+  StatementContinueFinish,
+
+  // Handles `for` processing of `(`, proceeding to a pattern before continuing.
+  //
+  // for ( <...> )
+  //     ^
+  // for <???>
+  //    ^
+  //   1. Pattern
+  //   2. StatementForHeaderIn
+  StatementForHeader,
+
+  // Handles `for` processing of `in`, proceeding to an expression before
+  // continuing.
+  //
+  // for ( <...> in <...> )
+  //             ^~
+  // for ( <...> : <...> )
+  //             ^
+  // for ( <...> <???> )
+  //            ^
+  //   1. Expr
+  //   2. StatementForHeaderFinish
+  StatementForHeaderIn,
+
+  // Handles `for` processing of `)`, proceeding to the statement block.
+  //
+  // for ( <...> ) <...>
+  //             ^
+  //   1. CodeBlock
+  StatementForHeaderFinish,
+
+  // Handles `for` processing after the final `}`.
+  //
+  // for ( <...> ) { <...> }
+  //                        ^
+  //   (state done)
+  StatementForFinish,
+
+  // Handles `if` processing at the start.
+  //
+  // if <...>
+  // ^~
+  //   1. ParenConditionAsIf
+  //   2. StatementIfConditionFinish
+  StatementIf,
+
+  // Handles `if` processing between the condition and start of the first code
+  // block.
+  //
+  // if ( <...> ) <...>
+  //             ^
+  //   1. CodeBlock
+  //   2. StatementIfThenBlockFinish
+  StatementIfConditionFinish,
+
+  // Handles `if` processing after the end of the first code block, with the
+  // optional `else`.
+  //
+  // if ( <...> ) { <...> } else if <...>
+  //                        ^~~~
+  //   1. StatementIf
+  //   2. StatementIfElseBlockFinish
+  //
+  // if ( <...> ) { <...> } else <...>
+  //                        ^~~~
+  //   1. CodeBlock
+  //   2. StatementIfElseBlockFinish
+  //
+  // if ( <...> ) { <...> } <...>
+  //   (state done)
+  StatementIfThenBlockFinish,
+
+  // Handles `if` processing after a provided `else` code block.
+  //
+  // if ( <...> ) { <...> } else { <...> }
+  //                                      ^
+  //   (state done)
+  StatementIfElseBlockFinish,
+
+  // Handles `return` processing.
+  //
+  // return ;
+  // ^~~~~~
+  //   1. StatementReturnFinish
+  //
+  // return var <...>
+  // ^~~~~~~~~~
+  //   1. StatementReturnFinish
+  //
+  // return <...>
+  // ^~~~~~
+  //   1. Expr
+  //   2. StatementReturnFinish
+  StatementReturn,
+
+  // Handles `return` processing at the `;`.
+  //
+  // return <...> ;
+  //              ^
+  //   (state done)
+  StatementReturnFinish,
+
+  // Handles a pack expansion statement after its body.
+  //
+  // ... <statement>
+  //                ^
+  //   (state done)
+  StatementPackExpansionFinish,
+
+  // Handles `while` processing.
+  //
+  // while <...>
+  // ^~~~~
+  //   1. ParenConditionAsWhile
+  //   2. StatementWhileConditionFinish
+  StatementWhile,
+
+  // Handles `while` processing between the condition and start of the code block.
+  //
+  // while ( <...> ) <...>
+  //                ^
+  //   1. CodeBlock
+  //   2. StatementWhileBlockFinish
+  StatementWhileConditionFinish,
+
+  // Handles `while` processing after the end of the code block.
+  //
+  // while ( <...> ) { <...> }
+  //                          ^
+  //   (state done)
+  StatementWhileBlockFinish,
+
+
+  // Handles `match` introducer.
+  //
+  // match <...>
+  // ^~~~~
+  //   1. ParenConditionAsMatch
+  //   2. MatchConditionFinish
+  //
+  // Not ported yet: dispatched to Unported.handleUnportedMatch.
+  MatchIntroducer,
+
   // ---- Functions (handle_function.cpp) ----
 
   // Handles a function's introducer.
@@ -1168,7 +1440,6 @@ public enum StateKind {
   //        ^
   //   1. Statement
   //   2. StatementScopeLoop
-  // Not ported yet: dispatched to Unported.handleUnportedStatementScope.
   StatementScopeLoop,
 
 

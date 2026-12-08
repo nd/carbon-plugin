@@ -60,10 +60,10 @@ public final class NodeKind extends IElementType {
   public static final NodeKind UnportedExpr = new NodeKind("UnportedExpr");
 
   /**
-   * The statements of a function body, which are skipped because statements aren't ported yet.
-   * Stands for any number of Carbon statement subtrees. Removed once statements are ported.
+   * A {@code match} statement, which is skipped because {@code match} isn't ported yet. Stands for
+   * Carbon's MatchStatement. Removed once it is ported.
    */
-  public static final NodeKind UnportedStatements = new NodeKind("UnportedStatements");
+  public static final NodeKind UnportedStatement = new NodeKind("UnportedStatement");
 
   // ---- Declarations ----
   public static final NodeKind EmptyDecl = new NodeKind("EmptyDecl");
@@ -312,6 +312,32 @@ public final class NodeKind extends IElementType {
   public static final NodeKind WhereAssignmentIntroducer = new NodeKind("WhereAssignmentIntroducer");
   public static final NodeKind WhereAssignmentOperator = new NodeKind("WhereAssignmentOperator");
   public static final NodeKind WhereAssignmentDecl = new NodeKind("WhereAssignmentDecl");
+
+  // ---- Statements ----
+  public static final NodeKind CodeBlockStart = new NodeKind("CodeBlockStart");
+  public static final NodeKind CodeBlock = new NodeKind("CodeBlock");
+  public static final NodeKind ExprStatement = new NodeKind("ExprStatement");
+  public static final NodeKind BreakStatementStart = new NodeKind("BreakStatementStart");
+  public static final NodeKind BreakStatement = new NodeKind("BreakStatement");
+  public static final NodeKind ContinueStatementStart = new NodeKind("ContinueStatementStart");
+  public static final NodeKind ContinueStatement = new NodeKind("ContinueStatement");
+  public static final NodeKind ReturnStatementStart = new NodeKind("ReturnStatementStart");
+  public static final NodeKind ReturnVarModifier = new NodeKind("ReturnVarModifier");
+  public static final NodeKind ReturnStatement = new NodeKind("ReturnStatement");
+  public static final NodeKind ForHeaderStart = new NodeKind("ForHeaderStart");
+  public static final NodeKind ForIn = new NodeKind("ForIn");
+  public static final NodeKind ForHeader = new NodeKind("ForHeader");
+  public static final NodeKind ForStatement = new NodeKind("ForStatement");
+  public static final NodeKind IfConditionStart = new NodeKind("IfConditionStart");
+  public static final NodeKind IfCondition = new NodeKind("IfCondition");
+  public static final NodeKind IfStatementElse = new NodeKind("IfStatementElse");
+  public static final NodeKind IfStatement = new NodeKind("IfStatement");
+  public static final NodeKind WhileConditionStart = new NodeKind("WhileConditionStart");
+  public static final NodeKind WhileCondition = new NodeKind("WhileCondition");
+  public static final NodeKind WhileStatement = new NodeKind("WhileStatement");
+  public static final NodeKind PackExpansionStart = new NodeKind("PackExpansionStart");
+  public static final NodeKind PackExpansionStatement = new NodeKind("PackExpansionStatement");
+  public static final NodeKind ReturnedModifier = new NodeKind("ReturnedModifier");
 
   // ---- Functions ----
   public static final NodeKind FunctionIntroducer = new NodeKind("FunctionIntroducer");

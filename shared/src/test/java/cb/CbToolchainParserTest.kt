@@ -29,8 +29,8 @@ import java.io.File
  * themselves. And they must still differ: an entry which no longer differs fails the test, so the
  * list can't go stale.
  *
- * A node for unported syntax (`UnportedDecl`, `UnportedPattern`, `UnportedExpr`) matches any node at
- * its position. `UnportedStatements` matches any number of nodes: the statements of a function body.
+ * A node for unported syntax (`UnportedDecl`, `UnportedPattern`, `UnportedExpr`, `UnportedStatement`)
+ * matches any node at its position.
  *
  * Each test compares one directory. All sources of the directory are rendered into one text per
  * side, so a failure shows as a single diff.
@@ -235,7 +235,9 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
     return children
   }
 
-  private fun isModifier(kind: String) = kind.endsWith("Modifier") || kind == "ExternModifierWithLibrary"
+  // A declaration modifier. UnsafeModifier is an expression node, around an operand.
+  private fun isModifier(kind: String) =
+    (kind.endsWith("Modifier") && kind != "UnsafeModifier") || kind == "ExternModifierWithLibrary"
 
   // ---- Rendering ----
 
@@ -254,20 +256,9 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
   private fun renderAligned(expected: List<Node>, actual: List<Node>, depth: Int, topLevelOnly: Boolean,
                             e: StringBuilder, a: StringBuilder) {
     val indent = "  ".repeat(depth)
-    var ei = 0
-    var ai = 0
-    while (ei < expected.size || ai < actual.size) {
-      val exp = expected.getOrNull(ei)
-      val act = actual.getOrNull(ai)
-      if (act?.kind == UNPORTED_STATEMENTS) {
-        // Matches the expected nodes up to those aligned with the actual nodes after it.
-        val matched = maxOf(0, (expected.size - ei) - (actual.size - ai - 1))
-        if (matched > 0) e.append(indent).append(act.kind).append('\n')
-        a.append(indent).append(act.kind).append('\n')
-        ei += matched
-        ai++
-        continue
-      }
+    for (i in 0 until maxOf(expected.size, actual.size)) {
+      val exp = expected.getOrNull(i)
+      val act = actual.getOrNull(i)
       when {
         exp != null && act != null && act.kind in UNPORTED -> {
           e.append(indent).append(act.kind).append('\n')
@@ -283,8 +274,6 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
           act?.let { render(it, depth, topLevelOnly, a) }
         }
       }
-      ei++
-      ai++
     }
   }
 
@@ -304,6 +293,12 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
 
     private const val NO_SKIP_INTO_NEXT_LINE =
       "IDE recovery doesn't skip into a next line which starts a new declaration (Context.skipPastLikelyEnd)"
+
+    private const val UNPAIRED_BRACKETS =
+      "brackets may be unpaired: Carbon's lexer inserts recovery tokens for a missing closing bracket"
+
+    private const val MATCH_NOT_PORTED =
+      "`match` not ported: Carbon's recovery for the skipped UnportedStatement takes in the next statement"
 
     /** The difference is inside a top-level node. */
     private fun inside(reason: String) = KnownDifference(reason, topLevelMatches = true)
@@ -333,12 +328,15 @@ class CbToolchainParserTest : ParsingTestCase("", "carbon", CbParserDefinition()
       // Carbon's test says "We should resume parsing here after the previous error": the IDE does.
       "class/fail_base.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
       "basics/fail_missing_token_locations.carbon / fail_semi_before_comment.carbon" to atTopLevel(NO_SKIP_INTO_NEXT_LINE),
+      "basics/fail_missing_token_locations.carbon / fail_expr_at_line_end.carbon" to inside(NO_SKIP_INTO_NEXT_LINE),
+      "basics/fail_bracket_recovery.carbon" to inside(UNPAIRED_BRACKETS),
+      "match/fail_missing_cases_block.carbon" to inside(MATCH_NOT_PORTED),
     )
     private const val STDOUT_PREFIX = "// CHECK:STDOUT:"
     private val FILENAME = Regex("""\s*- filename: (\S+)""")
     private val NODE = Regex("""^([ │]*)[╭├]─(\w+) '""")
-    private val UNPORTED_STATEMENTS = NodeKind.UnportedStatements.debugName
-    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedPattern.debugName, NodeKind.UnportedExpr.debugName)
+    private val UNPORTED = setOf(NodeKind.UnportedDecl.debugName, NodeKind.UnportedPattern.debugName,
+                                 NodeKind.UnportedExpr.debugName, NodeKind.UnportedStatement.debugName)
     private val EXPECTED_ONLY = setOf("FileStart", "FileEnd", "Placeholder", "InvalidParseStart")
   }
 }

@@ -7,8 +7,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Port of carbon-lang/toolchain/parse/handle_function.cpp: function declarations and definitions.
  * <p>
- * Not ported yet: the statements of a body, which {@link Unported#handleUnportedStatementScope} skips;
- * and Carbon's tracking of deferred definitions, which only serves its semantic checks.
+ * Not ported: Carbon's tracking of deferred definitions, which only serves its semantic checks.
  * <p>
  * Markers: the declaration's marker, opened before its modifiers, travels in the state's subtree
  * start. A definition closes it as the FunctionDefinitionStart (or FunctionTerseDefinitionStart,

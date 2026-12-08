@@ -200,6 +200,14 @@ public final class Context {
     myStateStack.add(new State(kind, false, position(), myBuilder.mark()));
   }
 
+  /**
+   * Pushes a new state with the given token and an open marker at the current position. Used where
+   * Carbon pushes a state with a token it has already consumed, and the node must not contain it.
+   */
+  public void pushStateWithSubtreeStart(@NotNull StateKind kind, int token) {
+    myStateStack.add(new State(kind, false, token, myBuilder.mark()));
+  }
+
   /** Pushes a new expression state with the default ambient precedence. Carbon: PushState(StateKind::Expr). */
   public void pushStateForExpr() {
     pushStateForExpr(PrecedenceGroup.forTopLevelExpr());
@@ -918,6 +926,36 @@ public final class Context {
       skipPastLikelyEnd(state.token());
     }
     addNode(state, nodeKind);
+  }
+
+  /**
+   * If the current token is a {@code (}, consumes it as a {@code startKind} leaf node and returns its
+   * index. Otherwise, reports the missing {@code (} after {@code defaultToken}, adds an empty
+   * {@code startKind} node, and returns -1. Carbon: ConsumeAndAddOpenParen, DiagnoseExpectedOpenParen.
+   */
+  public int consumeAndAddOpenParen(int defaultToken, @NotNull NodeKind startKind) {
+    if (!positionIs(CbToken.OpenParen)) {
+      errorAtOpeningBracketInsertionPoint("expected `(` after `" + spelling(tokenKind(defaultToken)) + "`");
+      addEmptyNode(startKind);
+      return -1;
+    }
+    int openParen = position();
+    addLeafNode(startKind);
+    return openParen;
+  }
+
+  /**
+   * Reports an error where a missing opening bracket belongs: before the current token if it's on
+   * the line where the previous token ends, otherwise after the previous token. Carbon:
+   * {@code emitter().Emit(OpeningBracketInsertionPoint(), ...)}.
+   */
+  public void errorAtOpeningBracketInsertionPoint(@NotNull String message) {
+    if (!atEnd() && previousToken() >= 0 && positionOnLineOf(previousToken())) {
+      errorAtPosition(message);
+    }
+    else {
+      errorAfterPreviousToken(message);
+    }
   }
 
   /** Carbon: DiagnoseExpectedDeclSemi. */

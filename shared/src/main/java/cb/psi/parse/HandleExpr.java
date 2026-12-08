@@ -448,4 +448,21 @@ final class HandleExpr {
     Context.State state = context.popState();
     handleExprLoopForOperator(context, state, NodeKind.ShortCircuitOperatorOr);
   }
+
+  /** The state's subtree start is at the start of the statement, for the ExprStatement node. */
+  static void handleExprStatementFinish(@NotNull Context context) {
+    Context.State state = context.popState();
+
+    if (context.consumeIf(CbToken.Semi)) {
+      context.addNode(state, NodeKind.ExprStatement);
+      return;
+    }
+
+    if (!state.hasError()) {
+      context.errorAfterPreviousToken("expected `;` after expression statement");
+    }
+
+    context.skipPastLikelyEnd(state.token());
+    context.addNode(state, NodeKind.ExprStatement);
+  }
 }
