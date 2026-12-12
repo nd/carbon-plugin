@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Brace matching for `()`, `[]`, and `{}`
+
 ## 0.5 - 2026-11-29
 
 ### Changed
