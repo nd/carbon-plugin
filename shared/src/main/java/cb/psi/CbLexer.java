@@ -79,6 +79,8 @@ public class CbLexer extends LexerBase {
   public void advance() {
     if (myOffset >= myEndOffset) {
       myToken = null;
+      myTokenStart = myEndOffset;
+      myTokenEnd = myEndOffset;
       return;
     }
     char c = myBuffer.charAt(myOffset);

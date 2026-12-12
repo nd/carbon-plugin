@@ -12,6 +12,7 @@
     <content>
         <module name="carbon.plugin.shared" loading="required"/>
         <module name="carbon.plugin.frontend"/>
+        <module name="carbon.plugin.frontend.split"/>
         <module name="carbon.plugin.backend"/>
     </content>
 </idea-plugin>

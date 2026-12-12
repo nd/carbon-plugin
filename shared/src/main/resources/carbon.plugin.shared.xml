@@ -2,6 +2,9 @@
 
     <dependencies>
         <module name="intellij.platform.core"/>
+        <module name="intellij.platform.codeStyle"/>
+        <module name="intellij.platform.lang"/>
+        <module name="intellij.platform.lang.impl"/>
     </dependencies>
 
     <extensions defaultExtensionNs="com.intellij">
@@ -15,6 +18,9 @@
         <lang.syntaxHighlighter language="Carbon" implementationClass="cb.CbSyntaxHighlighter"/>
         <lang.parserDefinition language="Carbon" implementationClass="cb.psi.CbParserDefinition"/>
         <lang.braceMatcher language="Carbon" implementationClass="cb.CbBraceMatcher"/>
+        <lang.formatter language="Carbon" implementationClass="cb.fmt.CbFormattingModelBuilder"/>
+        <langCodeStyleSettingsProvider implementation="cb.fmt.CbCodeStyleSettingsProvider"/>
+        <lineIndentProvider implementation="cb.fmt.CbLineIndentProvider"/>
     </extensions>
 
 </idea-plugin>

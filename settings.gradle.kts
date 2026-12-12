@@ -30,4 +30,5 @@ dependencyResolutionManagement {
 
 include("shared")
 include("frontend")
+include("frontend.split")
 include("backend")

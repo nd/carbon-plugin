@@ -3,6 +3,7 @@ package cb.psi.parse;
 import cb.CbLanguage;
 import cb.psi.CbToken;
 import com.intellij.psi.tree.IElementType;
+import com.intellij.psi.tree.TokenSet;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -534,6 +535,15 @@ public final class NodeKind extends IElementType {
   private static final Map<IElementType, NodeKind> POSTFIX_OPERATORS = Map.ofEntries(
     Map.entry(CbToken.Star, PostfixOperatorStar)
   );
+
+  // IDE-specific: token and node kind sets of the operators above, for the formatter.
+  public static final TokenSet PREFIX_OPERATOR_TOKENS = TokenSet.create(PREFIX_OPERATORS.keySet().toArray(IElementType[]::new));
+  public static final TokenSet PREFIX_OPERATOR_KINDS = TokenSet.create(PREFIX_OPERATORS.values().toArray(IElementType[]::new));
+  public static final TokenSet INFIX_OPERATOR_TOKENS = TokenSet.create(INFIX_OPERATORS.keySet().toArray(IElementType[]::new));
+  public static final TokenSet INFIX_OPERATOR_KINDS = TokenSet.create(INFIX_OPERATORS.values().toArray(IElementType[]::new));
+  public static final TokenSet POSTFIX_OPERATOR_KINDS = TokenSet.create(POSTFIX_OPERATORS.values().toArray(IElementType[]::new));
+  public static final TokenSet SHORT_CIRCUIT_OPERATOR_TOKENS = TokenSet.create(CbToken.And, CbToken.Or);
+  public static final TokenSet SHORT_CIRCUIT_OPERATOR_KINDS = TokenSet.create(ShortCircuitOperatorAnd, ShortCircuitOperatorOr);
 
   /** The node kind of a prefix operator token. Carbon: the switch in HandleExprLoopForPrefixOperator. */
   public static @NotNull NodeKind prefixOperator(@Nullable IElementType token) {

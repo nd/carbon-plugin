@@ -3,6 +3,8 @@ package cb
 import cb.psi.CbLexer
 import cb.psi.CbToken
 import com.intellij.lexer.Lexer
+import com.intellij.lexer.MergeFunction
+import com.intellij.lexer.MergingLexerAdapterBase
 import com.intellij.openapi.editor.DefaultLanguageHighlighterColors
 import com.intellij.openapi.editor.HighlighterColors
 import com.intellij.openapi.editor.colors.TextAttributesKey
@@ -13,13 +15,31 @@ import com.intellij.psi.tree.IElementType
 
 class CbSyntaxHighlighter : SyntaxHighlighterBase() {
 
+  /**
+   * The lexer, with each run of `Whitespace` and `Newline` tokens merged into one `Whitespace` token. Editor code
+   * reading the highlighter's tokens expects that: [cb.fmt.CbLineIndentProvider] checks whether the whitespace
+   * before a token contains a line break.
+   */
   override fun getHighlightingLexer(): Lexer {
-    return CbLexer()
+    return object : MergingLexerAdapterBase(CbLexer()) {
+      override fun getMergeFunction() = MERGE_WHITESPACE
+    }
   }
 
   override fun getTokenHighlights(tokenType: IElementType): Array<out TextAttributesKey> {
     return CbSyntaxAttributes.ATTRIBUTES[tokenType] ?: TextAttributesKey.EMPTY_ARRAY
   }
+}
+
+
+private val MERGE_WHITESPACE = MergeFunction { type, lexer ->
+  if (type !in CbToken.WHITESPACES) {
+    return@MergeFunction type
+  }
+  while (lexer.tokenType in CbToken.WHITESPACES) {
+    lexer.advance()
+  }
+  CbToken.Whitespace
 }
 
 

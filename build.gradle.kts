@@ -25,6 +25,7 @@ dependencies {
 
         pluginModule(implementation(project(":shared")))
         pluginModule(implementation(project(":frontend")))
+        pluginModule(implementation(project(":frontend.split")))
         pluginModule(implementation(project(":backend")))
 
         testFramework(TestFrameworkType.Platform)

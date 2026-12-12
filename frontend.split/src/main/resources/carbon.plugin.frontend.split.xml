@@ -1,0 +1,18 @@
+<idea-plugin>
+    <!-- Loaded only in the frontend process of split mode (remote development, `runIde` with splitMode). -->
+    <dependencies>
+        <module name="intellij.platform.frontend.split"/>
+        <module name="intellij.rd.client"/>
+        <module name="intellij.rd.ide.model.generated"/>
+        <module name="carbon.plugin.shared"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <rdclient.editorActionHandlerStrategyCustomizer implementation="cb.frontend.split.CbFrontendEditorActionCustomizer"/>
+    </extensions>
+
+    <projectListeners>
+        <listener class="cb.frontend.split.CbPlaceholderPsiFileListener"
+                  topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"/>
+    </projectListeners>
+</idea-plugin>
