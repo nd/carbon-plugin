@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.6 - 2026-12-13
+
 - Brace matching for `()`, `[]`, and `{}`
 - Formatter
 
