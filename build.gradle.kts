@@ -31,6 +31,16 @@ dependencies {
     }
 }
 
+// prepareSandbox_runIde syncs the sandbox plugins directory, deleting plugins installed in the IDE
+// started by runIde (e.g. a keymap). Keep them; only our own plugin's directory is synced.
+tasks.named<Sync>("prepareSandbox_runIde") {
+    preserve {
+        include("*/**")
+        exclude("${project.name}/**")
+        exclude("frontend") // created empty by the task for split mode
+    }
+}
+
 changelog {
     groups.empty()
     // Versions are MAJOR.MINOR (e.g. 0.5), not full SemVer.
