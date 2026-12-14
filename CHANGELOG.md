@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.7 - 2026-12-14
+
 - Paired quotes for strings and characters
 - Carbon language-server integration
 
