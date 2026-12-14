@@ -30,7 +30,12 @@ class CbCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
   override fun createConfigurable(baseSettings: CodeStyleSettings, modelSettings: CodeStyleSettings): CodeStyleConfigurable {
     return object : CodeStyleAbstractConfigurable(baseSettings, modelSettings, configurableDisplayName) {
       override fun createPanel(settings: CodeStyleSettings): CodeStyleAbstractPanel {
-        return object : TabbedLanguageCodeStylePanel(CbLanguage, currentSettings, settings) {}
+        return object : TabbedLanguageCodeStylePanel(CbLanguage, currentSettings, settings) {
+          // The formatter only uses indent options: the spaces, wrapping and blank lines tabs would be empty.
+          override fun initTabs(settings: CodeStyleSettings) {
+            addIndentOptionsTab(settings)
+          }
+        }
       }
     }
   }
