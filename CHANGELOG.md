@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Paired quotes for strings and characters
+- Carbon language-server integration
 
 ## 0.6 - 2026-12-13
 

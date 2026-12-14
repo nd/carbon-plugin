@@ -2,9 +2,14 @@
     <dependencies>
         <module name="intellij.platform.backend"/>
         <module name="intellij.platform.kernel.backend"/>
+        <module name="intellij.platform.lsp"/>
         <module name="carbon.plugin.shared"/>
     </dependencies>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="language" instance="cb.settings.CbConfigurable"
+                                 id="carbon.settings" displayName="Carbon"/>
+        <editorNotificationProvider implementation="cb.settings.CbToolchainNotificationProvider"/>
+        <platform.lsp.integrationProvider implementation="cb.lsp.CbLspIntegrationProvider"/>
     </extensions>
 </idea-plugin>
