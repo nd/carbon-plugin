@@ -18,6 +18,7 @@
         <lang.syntaxHighlighter language="Carbon" implementationClass="cb.CbSyntaxHighlighter"/>
         <lang.parserDefinition language="Carbon" implementationClass="cb.psi.CbParserDefinition"/>
         <lang.braceMatcher language="Carbon" implementationClass="cb.CbBraceMatcher"/>
+        <lang.quoteHandler language="Carbon" implementationClass="cb.psi.CbQuoteHandler"/>
         <lang.formatter language="Carbon" implementationClass="cb.fmt.CbFormattingModelBuilder"/>
         <langCodeStyleSettingsProvider implementation="cb.fmt.CbCodeStyleSettingsProvider"/>
         <lineIndentProvider implementation="cb.fmt.CbLineIndentProvider"/>

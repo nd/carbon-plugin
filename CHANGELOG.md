@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Paired quotes for strings and characters
+
 ## 0.6 - 2026-12-13
 
 - Brace matching for `()`, `[]`, and `{}`
